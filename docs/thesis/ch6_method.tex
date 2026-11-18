@@ -1,20 +1,207 @@
 % !TEX root = main.tex
 \chapter{Method}\label{ch:method}
 
+The method has three stages. The teacher of Chapter~\ref{ch:path} writes
+style transfers for poems in the training split. A small student is
+fine-tuned on them, seeing only the source poem and the target author's
+name. The student is then trained further by reinforcement learning, with a
+reward built from the stylometric measurements of
+Chapter~\ref{ch:stylometry}. The same pipeline is applied to two students
+of about four billion parameters, Qwen3-4B \citep{yang2025qwen3} and
+Gemma~4 E4B.
+
 \section{The teacher and the synthetic data}
-\pending{to write}
+
+The targets are the ten authors with the most poems
+(Table~\ref{tab:authors}). The teacher was given pairs of a training poem
+and a target author and wrote 1,146 transfers, between 108 and 120 per
+target. The same 130 source poems are reused across targets, so the data shows
+the same content written in ten different voices: what differs between two
+examples with the same source is the author, not the subject. No poem is
+transferred to its own author.
+
+Generation was slow. The teacher was reached through a rate-limited API, and
+each poem took about three minutes, most of it the model's own reasoning,
+which cannot be switched off. The work was spread over one process per
+target author, each writing to its own file, and the run could be stopped
+and resumed without repeating finished pairs. Pairs that failed (an API
+error or an empty answer) were logged and retried later rather than stopping
+the run. The teacher was also run on the validation and test pairs, as a
+reference for the students; those poems are never used for training.
 
 \section{Task format}
-\pending{to write}
+
+The student sees a minimal chat. A system message states the task in one
+sentence: rewrite a Macedonian poem in a different poet's style, in
+Macedonian and in Cyrillic, keeping the source's content and imagery. The
+user message contains the source poem and the target author's name. In
+training, the teacher's poem is the answer.
+
+None of the teacher's scaffolding is in the prompt: no style profile, no
+palette, no example lines, no structural targets. Whatever the student knows
+about an author it has to learn from about 115 of the teacher's poems with
+that author as the target. This is the point of the method: the student
+should need nothing at inference time but the poem and the name. A single
+module builds the prompt for training, evaluation and reinforcement
+learning, so the three cannot drift apart. Qwen3 is used without its
+reasoning mode.
 
 \section{Supervised fine-tuning}
-\pending{to write}
+
+Both students are fine-tuned with LoRA \citep{hu2022lora}: rank 16,
+$\alpha=32$, dropout 0.05, on every attention and feed-forward projection
+of the language model. Training runs for three epochs at an effective batch
+size of 16 and a learning rate of $2\times10^{-4}$ with a cosine schedule, in
+bf16. The loss is computed on the answer only, so the student learns to
+write the poem, not to reproduce the prompt. The maximum sequence length is
+1,024 tokens for Qwen and 4,096 for Gemma, whose tokenizer turns the same
+text into more tokens; 10 of the 1,146 examples are longer than 2,048
+Gemma tokens, while for Qwen 71 examples (6.2\%) are cut at 1,024 tokens and
+lose their end-of-turn token. Training is only on the training split; the validation split
+is used to monitor the loss and is never trained on. For Qwen the run takes
+210 steps and fifteen minutes on one A100.
 
 \section{Reward}
-\pending{Style, content, gates, weights from within-group spread.}
+
+The reward sees three things: the generated poem, the source poem and the
+target author's name. It never sees the teacher's poem. The author profiles
+it compares against are built from training poems only; the one exception
+is the reward classifier, which was fitted on the whole corpus
+(Chapter~\ref{ch:stylometry}). It has a style part, a content part, and
+gates that multiply out behaviour cheaper than doing the task.
+
+\paragraph{Style.} Each feature of the author's profile
+(Chapter~\ref{ch:stylometry}) is computed for the generated poem and
+compared with the target author's own poems in the training split. Let
+$x_f$ be the generated poem's value of a numeric feature $f$, and
+$\mu_{a,f}$ and $\sigma_{a,f}$ the mean and standard deviation of the same
+feature over target author $a$'s poems. The value is turned into a score
+$s_f$ in two steps. First, $z_f$ measures how far $x_f$ lies from the
+author's mean, in units of the author's standard deviation; then $s_f$
+maps that distance to a score between 0 and 1:
+\[
+  z_f = \frac{x_f - \mu_{a,f}}{\max(\sigma_{a,f},\, 0.5\,\sigma_{\mathrm{corpus},f})}, \qquad
+  s_f = \exp\!\big(-\tfrac12 z_f^2\big).
+\]
+A poem at the author's mean scores 1,
+and one two standard deviations away scores 0.14. The floor on $\sigma$
+keeps an author with a few very similar poems from being impossible to
+match. The part-of-speech bigram and rhyme distributions are compared with
+the author's distribution by cosine similarity, and a poem is not penalised
+for being as close to the author as the author's own poems are to one
+another. The reward classifier's probability for the target author is
+used as it is, and the share of palette words is divided by the share that
+the author's real poems reach (their 90th percentile). The style reward
+$R_{\mathrm{style}}$ is a weighted mean over seven groups: part-of-speech
+composition, lexical diversity, structure, part-of-speech bigrams and the
+classifier with weight 1, rhyme and palette with weight 0.5.
+
+\paragraph{Content.} The content reward compares the generated poem with
+the source line by line, with a multilingual sentence-embedding model. Each
+source line is matched with its most similar generated line (recall) and
+each generated line with its most similar source line (precision), and the
+two are combined into an F1 score, in the manner of BERTScore. Because every
+line takes its best match, even two unrelated poems score $b=0.553$ on
+average, measured on 2,000 random pairs of poems by different authors. The
+score is therefore rescaled so that unrelated poems get zero:
+$R_{\mathrm{content}} = \mathrm{clip}\big((F_1-b)/(1-b),\,0,\,1\big)$.
+
+\paragraph{Gates.} Three behaviours would earn reward without doing the
+task, and each is multiplied out rather than traded off. \emph{Copying}: a
+copied source line scores perfectly on content, so the content reward is
+multiplied by the share of generated lines that are not copies. A line of
+at least three words counts as a copy if at least 75\% of its distinct words
+occur in a single source line, which also catches a copy with one word
+changed. \emph{Repetition}: repeating one good line would keep the style
+features near the author's, so the style reward is multiplied by the share
+of distinct lines. \emph{Format}: both are multiplied by zero if the poem
+is not in Cyrillic, contains markdown, or is empty. The total reward is
+\[
+  R = \alpha\, R^{g}_{\mathrm{style}} + \beta\, R^{g}_{\mathrm{content}},
+\]
+where $g$ marks the gated terms.
+
+\paragraph{Weights.} GRPO (below) compares samples within a group, so a
+term influences training in proportion to how much it varies \emph{within}
+a group, not to its average. The weights were set from that spread.
+Sampling four completions from the fine-tuned Qwen student for each of a
+set of training prompts, the gated style term varied with a standard
+deviation of 0.113 within a group and the content term with 0.042, so
+$\alpha=0.3$ and $\beta=0.7$ bring the two closer to equal influence.
+Before any training, the reward was checked on hand-built cases: for each
+of four pairs, a real poem by the target author scores highest on style,
+and a verbatim or near-verbatim copy of the source loses its whole content
+reward.
 
 \section{GRPO}
-\pending{Merge-then-LoRA, hyperparameters, v1 and v2.}
+
+Group Relative Policy Optimization \citep{shao2024deepseekmath} samples a
+group of $G=4$ poems for each prompt, scores them, and uses each poem's
+reward relative to the mean and standard deviation of its group as its
+advantage, so training moves probability towards the better poems of each
+group. A KL penalty keeps the model close to a reference model. Training
+uses TRL \citep{vonwerra2020trl}.
+
+\paragraph{Merging before training.} With a LoRA model, TRL computes the
+reference by switching the adapter off. If GRPO trained the fine-tuning
+adapter directly, the reference would be the untuned base model, and the
+KL penalty would pull the student back towards a model that cannot do the
+task. The fine-tuning adapter is therefore merged into the weights, and
+GRPO trains a new LoRA adapter on top of the merged model: the starting
+model and the reference are both exactly the fine-tuned student.
+
+\paragraph{Training.} 500 steps of 8 prompts with 4 samples each, 16,000
+scored poems in all; prompts are training-split poems paired with each of
+the ten targets other than the poem's own author. LoRA rank 16, learning
+rate $10^{-5}$, sampling temperature 0.9, KL coefficient 0.04, at most 512
+new tokens, with truncated poems left out of the loss. Fine-tuned poems have
+a median of 291 tokens, so few are truncated. A run takes about eight hours
+on one A100, most of it spent generating and tagging the samples for the
+reward.
+
+\paragraph{Two runs.} The first Qwen run (v1) used the weights above.
+Chapter~\ref{ch:results} shows that it raised the reward mainly through
+content, and that it learned to copy: a single copied line costs only a
+fraction of the content reward. The second run (v2) changes only the
+reward, in two ways. First, the classifier's weight is raised from 1 to
+5.6. Within a group of samples the classifier's score barely varied
+(standard deviation 0.051), against 0.26--0.31 for lexical diversity and
+part-of-speech bigrams. As explained under the weights, a term that varies
+little within a group has little influence on training, so the classifier
+was hardly taking part. 5.6 is the ratio between those spreads, so with
+that weight the classifier has about as much influence as the other groups.
+Second, the copy gate is cubed: if half the lines are copies, the content
+reward is multiplied by 0.125 instead of 0.5, so a copied line costs far
+more.
 
 \section{The second student: Gemma 4 E4B}
-\pending{to write}
+
+The second student tests whether the results belong to Qwen3-4B or to the
+method. Gemma~4 E4B is of matched size and comes from the teacher's own
+family. It uses the same synthetic data, task format, hyperparameters,
+GRPO-v2 reward and evaluation pairs; only the student changes. Three
+technical differences were needed to get there.
+
+\begin{itemize}
+  \item \emph{Loading.} The published Gemma~4 E4B is a multimodal model
+        with image and audio encoders. The student is loaded as a
+        text-only language model. The checkpoint stores the language
+        weights under a different name prefix than the text-only model
+        expects, and a plain text-only load silently leaves every one of
+        them random; the loader maps the names and refuses to run if any
+        weight is missing. LoRA then adapts 258 projections in the
+        language model's 42 layers.
+  \item \emph{Loss on the answer.} The training library had no template
+        for Gemma~4 that marks the answer, so Gemma is trained on
+        prompt--completion pairs with the loss on the completion. The
+        completion ends with Gemma's end-of-turn token, not its
+        end-of-sequence token; otherwise the student would learn to keep
+        writing past its turn.
+  \item \emph{Sequence length and sampling.} The maximum length is 4,096
+        tokens (above), and sampling uses the same top-$k$ of 20 as Qwen
+        rather than Gemma's default of 64.
+\end{itemize}
+
+Gemma's GRPO run has the same 500 steps and took 8.5 hours, in line with
+the two Qwen runs (7.8 and 8.2 hours). It was interrupted after step 200
+and resumed from its checkpoint.
