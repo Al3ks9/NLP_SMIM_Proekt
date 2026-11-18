@@ -1,17 +1,185 @@
 % !TEX root = main.tex
 \chapter{Evaluation setup}\label{ch:eval}
 
+This chapter describes how the systems of the previous chapters are
+compared: on which pairs, with which settings, by which measures, and how
+the measures are kept from rewarding the same thing the training rewarded.
+The results themselves are in Chapter~\ref{ch:results}.
+
 \section{Protocol}
-\pending{to write}
+
+An evaluation item is a pair of a source poem and a target author. The
+validation pairs are 50 poems from the validation split, each paired with
+every one of the ten target authors except its own, 468 pairs in all; the
+test pairs are built the same way from 50 test poems, 466 pairs. The source
+poems come from all authors in the corpus, not only the targets, and none
+of them was seen in training.
+
+Every system is run on the same pairs with the same prompt. Each pair has
+its own random seed, the same for every system, and every system samples
+one poem per pair with the same settings: temperature 0.7, top-$p$ 0.9,
+top-$k$ 20 and at most 512 new tokens. Sampling rather than greedy decoding
+is how the students would be used, and it is the setting their repetition
+has to be judged under. The systems are:
+
+\begin{itemize}
+  \item the untuned base models, Qwen3-4B and Gemma~4 E4B, given the
+        student's prompt, as the starting point;
+  \item the fine-tuned students (Chapter~\ref{ch:method});
+  \item the students after GRPO: for Qwen both runs, v1 and v2, for
+        Gemma the run with the v2 reward;
+  \item the teacher, with its full scaffolded prompt (Chapter~\ref{ch:path});
+  \item word substitution (Chapter~\ref{ch:path}), on the test pairs only.
+\end{itemize}
+
+The target authors' real poems are scored with the same measures, each
+against its own author, as a reference for what a genuine poem by the
+author scores.
+
+Every decision about training and decoding was made on the validation
+pairs: which decoding settings to use, how to change the reward for the
+second GRPO run, which checkpoint to keep. The test pairs were generated
+only after both Qwen GRPO runs had finished, and serve to check whether the
+findings from validation hold. Because every system answers the same pairs,
+systems are compared pair by pair: for each pair, one system's score is
+subtracted from the other's, and the difference between the two systems is
+the mean of these differences. Whether that difference is more than chance
+is checked with a bootstrap: the pairs are resampled with replacement many
+times, the mean difference is recomputed on each resample, and the middle
+95\% of the recomputed means is the 95\% interval. If the interval does not
+contain zero, the difference does not depend on which pairs happened to be
+in the sample.
 
 \section{Metrics}
-\pending{to write}
+
+The metrics are computed for every generated poem and averaged over the
+pairs. They are all written so that higher is better, apart from shares of
+outputs with a defect, which are marked as such. The same implementation
+of each metric is used in the GRPO reward, so that what the evaluation
+measures and what the training optimises cannot quietly differ. That also
+means that a GRPO model is partly evaluated on what it was trained to
+raise, which is the reason for the judge and the human evaluation below.
+
+\paragraph{Format.} The output has to be non-empty, in Cyrillic and free of
+markdown or other chat formatting. These are the reward's format gates,
+and for the trained students they almost always hold.
+
+\paragraph{Degeneracy.} Small models fall into repeating a line or a
+phrase. \emph{Line uniqueness} is the share of an output's lines that are
+distinct, and distinct-$n$ the share of distinct word $n$-grams. An output
+is counted as \emph{degenerate} if fewer than 40\% of its words are
+distinct or fewer than 80\% of its lines; by this measure 6.6\% of the
+target authors' real poems are degenerate, mostly songs with refrains.
+
+\paragraph{Copying.} A model can preserve content perfectly by not
+transferring at all. \emph{Line novelty} is the share of generated lines
+that do not occur verbatim in the source. The near-copy test of the reward
+(Chapter~\ref{ch:method}) catches lines with a word or two changed, and the
+evaluation reports the share of outputs with at least one near-copied
+line.
+
+\paragraph{Content.} \emph{Content-word recall} is the share of the
+source's content words that also occur in the output, where a content word
+is any word of four or more letters. It compares surface forms, because
+the generated poems are not tagged, so an inflected form of a source word
+does not count; this undercounts equally for every system. A model that
+copies the source scores high, so recall is only meaningful together with
+the copying measures. The content part of the reward, the line-level
+similarity of Chapter~\ref{ch:method}, is reported as well.
+
+\paragraph{Target style.} \emph{Structural fit} compares the number of
+lines, the number of stanzas, the lines per stanza and the words per line
+with the target author's averages; each dimension scores
+$1/(1+|\Delta|/s)$, where $\Delta$ is the difference from the author's
+average and $s$ a scale for that dimension, and the four scores are
+averaged. A poem with exactly the author's shape scores 1. Author
+identification is measured by both classifiers of
+Chapter~\ref{ch:stylometry}: the share of outputs that each assigns to the
+requested author (top-1). The share of outputs that the reward classifier
+assigns to Блаже Конески, whatever the target, measures how far the
+student has collapsed onto the corpus's largest author.
+
+\paragraph{The reward.} The full reward is reported with equal weights,
+$\alpha=\beta=0.5$, and the v1 group weights. The two GRPO runs were trained
+with different weights, and each would look best by its own; equal weights
+put every system on one scale.
 
 \section{The judge}
-\pending{to write}
+
+The judge (Chapter~\ref{ch:stylometry}) is the main measure of whether a
+poem reads as its target author. It is used only in evaluation, it saw only
+training-split poems, and it differs from the reward classifier in
+features and in model. The real, unseen poems of the ten target authors are
+assigned to their author in 66.3\% of cases, so 66.3\% is the ceiling for a
+perfect transfer; the reward classifier's 88.3\% from cross-validation plays
+the same role for it.
+
+The two classifiers are read together. A gain that both see is a gain in
+style. A gain that only the reward classifier sees means the model has
+learned the cues of that particular classifier, which is the reward being
+gamed rather than the author being learned. The evaluation
+also measures how far the two agree: of the outputs that the reward
+classifier assigns to the target author, the share that the judge assigns
+to the same author. A high share means both recognise the same poems; a low
+share means the reward classifier is responding to something the judge
+does not see.
 
 \section{A decoding baseline}
-\pending{to write}
+
+The fine-tuned students repeat lines, and GRPO reduces the repetition. That
+alone does not show that the improvement needed training: repetition might
+be a property of decoding rather than of the model. Before GRPO was run,
+three decoding settings for the fine-tuned Qwen student were tried on 56
+validation pairs: a repetition penalty of 1.1 and of 1.2
+\citep{keskar2019ctrl}, which lowers the probability of every token that
+has already been generated, and a ban on repeating any four-word sequence.
+All three removed nearly all of the repetition. The mildest, a penalty of
+1.1, was then run on all 468 validation pairs.
+
+The fine-tuned student with this penalty is the baseline that GRPO has to
+beat: the same model, no further training, only a decoding setting. Where
+GRPO does no better than the baseline on some measure, the eight hours of
+training bought nothing on that measure that the decoding setting does not
+give for free. The baseline exists for Qwen and on the validation pairs
+only.
 
 \section{Human evaluation}
-\pending{to write}
+
+Every automatic measure above is a proxy. The human evaluation asks
+readers directly. It uses 20 test pairs, two per target author, drawn at
+random among the pairs for which every system produced a poem. For each
+pair, the raters see six poems: those of the teacher, of the fine-tuned
+and the GRPO Qwen student (v2, trained with the same reward as Gemma), of
+the fine-tuned and the GRPO Gemma student, and a real poem by the target
+author as a control. The control is the target's training poem closest in
+content to the source by the line-level similarity of the content reward.
+That gives 120 items.
+
+The rating is blind. Each item shows the source poem with its author and
+title, the poem to be rated and the target author's name, but never which
+system wrote it. Raters who do not know the target author well can open
+three of the author's real poems before rating; the control is never one
+of them. Each rater gets their own order of the items, with no two poems
+for the same pair next to each other, so that the six versions are not read
+side by side. Each poem is rated from 1 (not at all) to 5 (fully) on six
+questions:
+
+\begin{enumerate}
+  \item Is it correct Macedonian?
+  \item Is it coherent, does it make sense?
+  \item What is its quality as a poem?
+  \item Does it keep the content of the source?
+  \item Does it sound like the target author?
+  \item Could it be used as it is?
+\end{enumerate}
+
+The control sets the reference for the questions about language, poetry
+and the author. It is chosen close to the source in content so that it
+does not stand out by being about something else, but it is still a
+different poem, so on the content question it is expected to score low.
+The ratings are summarised as the
+mean per system and question, with a 95\% bootstrap interval, and the
+agreement between raters as Krippendorff's $\alpha$ \citep{krippendorff2004}
+for each question.
+
+\pending{Number and background of the raters.}

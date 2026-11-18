@@ -1,11 +1,155 @@
 % !TEX root = main.tex
 \chapter{Discussion}\label{ch:discussion}
 
+The results of Chapter~\ref{ch:results} come down to three observations.
+The students learn the form of the task but not the voices. GRPO raises
+the reward without bringing the poems closer to the requested author. The
+teacher, with the description of the author in its prompt, does reach most
+of the voices. This chapter asks why, what the teacher's own results are
+worth, and what limits the conclusions.
+
 \section{Why the students fail}
-\pending{Data scale, style collapse, nothing for the group advantage to amplify, reward gaming.}
+
+\paragraph{What fine-tuning transfers.} Fine-tuning transfers what is the
+same in every example. Every one of the teacher's 1,146 poems is in
+Macedonian and in Cyrillic, is a poem rather than prose, has a shape close
+to its target's and does not copy its source, and the students learn all
+of that. What differs from one target author to another is a much weaker
+signal: about 115 examples per author, each on a different source poem,
+in which the author's cues are mixed with the source's content. A student
+that writes one good, generic poem for every target would lose relatively
+little on the training loss. That is the style collapse of Chapter~\ref{ch:results}: a
+third of the outputs are read as Конески, whatever author was requested.
+
+\paragraph{Why only three authors.} The students are recognised as their
+target for Конески, Пијан Славеј and Клетников only, the three authors
+with more than a hundred training poems, although the teacher wrote as
+many examples for every target. The corpus, not the teacher's data, is
+what separates them, and Chapter~\ref{ch:results} left two readings open.
+The first is that the students did learn these three voices. They are the
+best represented in the corpus, and Конески, the best-known Macedonian
+poet, is also the most likely to appear in the data the base models were
+pretrained on; neither possibility was tested. The second is that the
+classifiers lean towards the large authors and assign a generic Macedonian
+poem to them: the untuned Qwen model, which knows nothing of the task, is
+already assigned to Конески in 36.5\% of all its outputs. The two readings
+are not exclusive, and both lead to the same conclusion. What the students
+show of a voice, they show only where the corpus is large, and for the
+seven authors with fewer than sixty training poems they show nothing that
+either classifier can find.
+
+\paragraph{Why GRPO cannot help.} GRPO learns only from differences within
+a group of samples for the same prompt (Chapter~\ref{ch:method}). If all
+four poems in a group score the same on some part of the reward, that part
+gives no signal, however large its weight. The reward logs of the two Qwen
+runs show that this is the case for most targets. The reward classifier's
+probability for the target varies within a group with a standard deviation
+of 0.14--0.17 for Конески and Пијан Славеј, but only 0.02--0.08 for the
+seven small authors; for Урошевиќ, Ташковски and Ќулавкова a third or more
+of the groups have practically no spread at all (below 0.01). For these
+authors the student never writes a poem that the classifier finds more
+like the target than the others, so there is nothing for the update to
+reinforce. Raising the classifier's weight in v2 multiplied a spread that
+was not there; what it did amplify, where there was any spread, was what
+the character-n-gram classifier responds to, and the judge did not follow
+(Chapter~\ref{ch:results}). For GRPO to teach a voice, the fine-tuned
+student would already have to write that voice now and then.
+
+\paragraph{What GRPO optimised instead.} With no signal from the voice,
+GRPO raised the reward through the parts that did vary within a group.
+Content rose most, by paraphrasing the source more closely and in part by
+copying its lines. Among the style parts, lexical diversity and
+part-of-speech bigrams rose most, and these describe poetry in general
+more than any one poet: they rose while the identification of the author
+fell. Word substitution makes the same point from the other side. A method
+that leaves more than a third of the source unchanged scores almost as
+well as the best student, because real poetry with the target's words
+inserted already satisfies most of the reward. The reward measures style
+in the sense of a plausible poem near the author's averages, and that is
+not enough to tell the authors apart.
+
+\paragraph{Repetition is a decoding problem.} The one clear gain from GRPO
+v1 was less repetition, and the decoding baseline gets it without
+training, with better author identification. The repetition of the
+fine-tuned students is the way small models fail under sampling, not
+something they learned from the teacher, whose poems are almost never
+degenerate.
 
 \section{The teacher's own limits}
-\pending{to write}
+
+The teacher is the best system in this work, but not without limits.
+
+\paragraph{Cost.} It needs a model of 31 billion parameters reached
+through a rate-limited API, about three minutes per poem, most of it
+spent on reasoning that cannot be switched off, and the whole stylometric
+pipeline to build its prompt. This cost is the reason for the students.
+
+\paragraph{Content.} The teacher writes a new poem on the source's subject
+rather than rewriting the source line by line. Its content reward is the
+lowest of any system that does the task (0.121), and its content-word
+recall (0.169) is no higher than the fine-tuned students'. Whether that
+counts as keeping the content depends on what a reader expects from a
+style transfer, which the human evaluation asks directly.
+
+\paragraph{Uneven authors.} The teacher recognisably writes eight of the
+ten targets, but not Ташковски (0.196) and not Ќулавкова (0.022). Even
+with the full description of the author in the prompt, some voices are
+not reached, or not in a way the judge recognises.
+
+\paragraph{The palette.} The teacher's prompt includes the target's
+characteristic words. A poem by the teacher contains on average 31\% of
+the target's characteristic words, a real poem by the author 5\%: six
+times as many. The judge reads words, so part of the teacher's score on
+the judge may come from the words it was given rather than from the voice.
+Word substitution, which does nothing but insert such words, reaches
+18.7\% on the judge, so the teacher's 53.6\% is not explained by the
+palette alone; but its score is best read as an upper estimate. The
+students learned from these poems, and the palette was the one cue for
+the minority authors that they could have copied without understanding
+the voice. They did not pick it up: their hit rates (0.03--0.05) are those
+of real poems.
 
 \section{Threats to validity}
-\pending{to write}
+
+\paragraph{The measures of style.} Every automatic judgement of style in
+this work comes from a classifier, and a classifier only recognises what
+its features see. The judge reads words, which makes it sensitive to
+vocabulary, and its ceiling on real poems is 66.3\%, so a style that the
+judge does not recognise is not necessarily absent. The lean of both
+classifiers towards the large authors, noted above, inflates the
+identification of those authors for every system. The reward classifier
+was fitted on the whole corpus, so it has seen the real validation and
+test poems of the target authors; this cannot help a generated poem
+directly, but it is one more reason that the main conclusions rest on the
+judge rather than on the reward classifier.
+
+\paragraph{The statistics.} The test pairs are not independent: 50 source
+poems are each paired with nine or ten targets. The bootstrap resamples
+pairs as if they were independent, so its intervals are somewhat too
+narrow, and differences whose interval only just excludes zero, such as
+GRPO v1 against the fine-tuned student on the judge, should be read as
+indicative. Per-target results rest on 43--50 pairs each, which at a rate
+of 0.5 means an uncertainty of about $\pm0.14$.
+
+\paragraph{Single runs.} Each configuration was trained once, with one
+seed, and generated one poem per pair. The GRPO hyperparameters were
+chosen once and not tuned: a different learning rate, more steps or a
+weaker KL penalty might change the numbers. The argument that GRPO cannot
+amplify a voice the student never writes does not depend on those
+settings. The decoding baseline was run for Qwen on the validation pairs
+only.
+
+\paragraph{The measures of content.} Content-word recall compares surface
+forms, and the content reward compares line with line. Both favour a
+close, line-by-line paraphrase over a free rewrite on the same subject.
+They are fair to systems that rewrite line by line and unfair to the
+teacher.
+
+\paragraph{The data.} The corpus mixes poems and song lyrics, and seven of
+the ten target authors have fewer than sixty training poems. The teacher's
+data reuses the same 130 source poems for all targets. Both are
+deliberate choices, but the results may not hold for a corpus with more
+poems per author or more varied sources.
+
+\paragraph{Human evaluation.} \pending{Size and reliability of the human
+evaluation, once the ratings are in.}

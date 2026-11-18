@@ -1,11 +1,152 @@
 % !TEX root = main.tex
 \chapter{The path to a teacher}\label{ch:path}
 
-\section{Word substitution}
-\pending{to write}
+The teacher--student setup of this thesis was not the first plan. Two
+simpler approaches came before it, and each failed in a way that pointed
+to the next. This chapter describes the three in order: replacing words in
+the source poem, letting a language model choose those words, and finally
+asking a large model to write a new poem from a detailed description of the
+target author. The third works, and becomes the teacher.
 
-\section{LLM infilling}
-\pending{to write}
+\section{Word substitution}
+
+The first approach keeps the source poem and changes only the words that
+carry its author's style. The poem is tagged, and a content word is marked
+for replacement by one of two rules:
+
+\begin{enumerate}
+  \item \emph{A word characteristic of the source author.} Its lemma is
+        in the source author's palette (Chapter~\ref{ch:stylometry}) and
+        not in the target's. Such a word is a measured marker of the source
+        author's style, so it is exchanged for a marker of the target's.
+        This applies to every kind of content word.
+  \item \emph{A word the target author does not use.} The target author
+        never uses the lemma with that part of speech. This rule applies
+        only to verbs, adjectives and adverbs: that an author never uses a
+        certain verb or adjective says something about their style, while
+        that they never use a certain noun usually means only that they
+        never wrote about it. Replacing every noun the target lacks would
+        change what the poem is about.
+\end{enumerate}
+
+Nouns are therefore replaced only when they are characteristic of the
+source author. For each marked slot,
+candidates are drawn from the target author's vocabulary with the same part
+of speech and ranked by how often they co-occur with the surrounding words,
+how plausible their part of speech is in that position, how distinctive
+they are of the target, and how close their embedding is to the word they
+replace. The chosen lemma is then inflected to match the original word's
+morphological features (gender, number, definiteness, tense) using a lookup
+of forms attested in the corpus.
+
+The result is grammatical more often than not, but it is the source poem
+with a few words exchanged. Rewriting Кочо Рацин's \emph{Балада за
+непознатиот} for Блаже Конески, the second stanza
+\begin{quote}\small
+Лежи од војна световна, / лежи --- и веќе земјосал --- /\\
+силно го тага изела / задека тука загинал.
+\end{quote}
+becomes
+\begin{quote}\small
+Лежи од војна света, / лежи --- и веќе земјосал --- /\\
+силно го тага гласи / мрзне тука загинал.
+\end{quote}
+\emph{Световна} becomes \emph{света} and \emph{изела} becomes \emph{гласи},
+both words Конески uses, but the line \emph{силно го тага гласи} no longer
+means anything. The conjunction \emph{задека} was mistagged as a verb and
+replaced by \emph{мрзне}, a verb that does not fit the sentence. The whole
+first stanza is unchanged.
+
+Scored on the 466 test pairs with the same metrics as the students
+(Chapter~\ref{ch:results}), word substitution keeps the source's content
+(content-word recall 0.696, against 0.17 for the teacher), but 38\% of its
+lines are the source's lines unchanged and every output contains copied
+lines. The reward classifier recognises the target author in 4.5\% of
+outputs. The judge does so in 18.7\%, more than either student, because it
+reads words and the method inserts exactly the target's most typical words;
+the poem around them is still the source author's. A style lives in more
+than a vocabulary, and a method that only exchanges words cannot change the
+rest.
+
+\section{Infilling with a language model}
+
+The obvious weakness of word substitution is the choice of word: a ranking
+of candidates does not understand the sentence. The second approach follows
+infilling methods for style transfer \citep{pegf}: the code still marks the
+slots and proposes candidates, but a language model chooses among them and
+writes the line. Three prompt formats were tried, as in that work: the
+slots marked in brackets, the slots replaced by \texttt{[MASK]}, and a free
+rewrite with the target's characteristic words as a hint.
+
+A small local model (Qwen3 8B) could not do the task in Macedonian. It
+deleted a marked word instead of replacing it, changed words outside the
+slots, filled three slots with the same word, and got one of the four
+inflections right, missing both gender agreement (\emph{тивок ноќ} for
+\emph{тивка ноќ}) and the definite form (\emph{реки} for \emph{реките}).
+The lookup gets all of these right. A large model (Gemma~4 31B) followed
+every format:
+\begin{quote}\small
+Натаму -- в поле битолско / \textbf{гласи} врба \textbf{клета} -- /\\
+под врбата \textbf{безгласен} гроб, / в гроб лежи војник непознат.
+\end{quote}
+The output is grammatical, but the choice is only as good as the candidates
+(a willow that ``speaks'' instead of one that grieves), and the poem is
+still the source poem with three words changed. The free rewrite, the one
+format with room for a style, kept only 38\% of the source's words in this example. The large model also got two of the four inflections
+wrong. At about two minutes per call through a rate-limited API and around
+fifteen calls per poem, the method would take half an hour per poem.
+
+Infilling leaves the source's lines, rhythm and syntax in place, and these
+are a large part of what makes a style. The conclusion was to stop editing
+the source and have the model write a new poem.
 
 \section{A scaffolded prompt for a large model}
-\pending{Which becomes the teacher.}
+
+The third approach gives the model everything known about the target
+author and the source poem in one prompt and asks for a new poem. The
+prompt contains:
+
+\begin{itemize}
+  \item a summary of the source poem written by the model itself, and the
+        poem's most distinctive content words (by TF-IDF over the corpus's
+        poems), so the content to keep is stated explicitly;
+  \item the target author's style profile (Chapter~\ref{ch:stylometry})
+        put into prose, each feature described relative to the other
+        authors (for example, that the author uses more verbs than most
+        poets in the corpus);
+  \item the target's palette, filtered to the words related to the
+        source's content;
+  \item example lines by the target author, chosen to cover different
+        sides of their voice: the author's lines are clustered by their
+        embeddings and the lines nearest each cluster's centre are
+        taken, at most one per poem;
+  \item structural targets: the number of lines and stanzas and the line
+        length to aim for.
+\end{itemize}
+
+Reading the assembled prompts uncovered several defects that raised no
+error. The example lines repeated the same line when a poem had a refrain
+or appeared twice in the corpus, and the model duly repeated lines. The
+summary, asked for in Macedonian, was ungrammatical, so it is now asked for
+in English, while every Macedonian element of the prompt stays Macedonian.
+Removing the Macedonian summary also removed the only hint about the
+output's language, which now has to be stated.
+
+The model mattered most. The prompt was first developed with a local
+Qwen3 14B, which repeated whole stanzas, repeated single lines, and wrote
+non-words. The same prompt sent to Gemma~4 31B produced grammatical poems
+close to their structural targets: for a Конески target of 16.4 lines in
+2.3 stanzas it wrote 16 lines in two stanzas, against Qwen's 14. It also
+used the palette in context rather than piling it up: for Ацо Шопов it built
+the line \emph{тишината личи на тешка небиднина} around \emph{небиднина}, a
+word of Шопов's own coinage.
+
+This prompt and model are the \emph{teacher}. On the test pairs its poems
+are recognised as the target author's by the judge in 53.6\% of cases,
+against 66.3\% for the author's own unseen poems
+(Chapter~\ref{ch:results}). It has two drawbacks. It needs a 31-billion
+parameter model, reached through an API that allows a few requests a minute
+and spends minutes reasoning before each poem. And it needs the whole
+scaffold, built from the corpus, for every request. The rest of the thesis
+asks whether a small model can learn to do the same from the source poem
+and the author's name alone.

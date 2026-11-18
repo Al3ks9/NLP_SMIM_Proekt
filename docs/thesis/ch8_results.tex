@@ -1,23 +1,284 @@
 % !TEX root = main.tex
 \chapter{Results}\label{ch:results}
 
-\section{Earlier approaches against the students}
-\pending{to write}
+This chapter reports every system on the measures of
+Chapter~\ref{ch:eval}. The test pairs are the main results;
+the validation pairs, on which every decision was made, appear where they
+add something, and the decoding baseline exists only there.
+Table~\ref{tab:test-all} gives the whole picture, and the sections below go
+through it.
 
-\section{Qwen3-4B: validation and test}
-\pending{to write}
+\begin{table}[ht]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+& \multicolumn{3}{c}{Reward} & \multicolumn{2}{c}{Copying} & & & \multicolumn{2}{c}{Top-1 = target} & \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(lr){9-10}
+System & $R$ & style & content & copied & recall & degen. & fit & classif. & judge & Конески \\
+\midrule
+Qwen3-4B base      & .170 & .278 & .062 & 99.1 & .891$^\S$ & 19.3 & .683 & .006 & .052 & 10.3 \\
+\quad SFT          & .266 & .383 & .149 & 10.7 & .162 & 30.9 & .849 & .129 & .167 & 33.0 \\
+\quad GRPO v1      & \textbf{.410} & .507 & .313 & 44.0 & .298 & 7.5 & .829 & .090 & .124 & 27.0 \\
+\quad GRPO v2      & .351 & .400 & .303 & 30.5 & .235 & 29.4 & .821 & .131 & .124 & 34.8 \\
+\midrule
+Gemma~4 E4B base   & .000$^\ddagger$ & .000 & .000 & 61.4 & .540 & 1.1 & .694 & .024 & .099 & 28.1 \\
+\quad SFT          & .294 & .439 & .149 & 10.7 & .181 & 17.6 & .904 & .135 & .148 & 29.6 \\
+\quad GRPO (v2)    & .397 & .446 & \textbf{.348} & 35.4 & .245 & 30.5 & .831 & .120 & .122 & 33.3 \\
+\midrule
+Teacher            & .403 & \textbf{.684} & .121 & \textbf{2.8} & .169 & \textbf{0.4} & \textbf{.949} & \textbf{.599} & \textbf{.536} & 20.0 \\
+Word substitution  & .393 & .548 & .238 & 100.0 & .696$^\S$ & 7.1 & .707 & .045 & .187 & 10.1 \\
+\midrule
+Real poems         & --- & --- & --- & --- & --- & 6.6 & .768 & .883$^\dagger$ & .663$^\dagger$ & --- \\
+\bottomrule
+\end{tabular}
+\caption{All systems on the 466 test pairs. $R$: reward with equal weights
+and its gated style and content parts. Copied: \% of outputs with at least
+one near-copied source line. Recall: content-word recall. Degen.: \% of
+degenerate outputs. Fit: structural fit. Top-1: share of outputs assigned
+to the requested author. Конески: \% of outputs the reward classifier
+assigns to Блаже Конески, whatever the target. Bold: best system per
+column.
+$^\S$ inflated by copying. $^\ddagger$ every output is in markdown, so the
+format gate zeroes the reward. $^\dagger$ ceilings: cross-validation for the
+reward classifier, unseen poems for the judge.}
+\label{tab:test-all}
+\end{table}
+
+\section{Earlier approaches against the students}
+
+The untuned base models cannot do the task as posed. Qwen3-4B returns the
+source with small changes: 99\% of its outputs contain a copied line, and
+only 19\% of its lines are new. That gives it a high content-word recall
+(0.891) for the wrong reason. Gemma~4 E4B rewrites more, but answers every
+time in markdown, with headings and commentary, anda quarter of its 
+answers are not in Cyrillic, so the format gate sets its reward to zero.
+The classifiers assign the outputs of either model to the requested author
+in at most one case in ten, as often as a random guess would.
+
+Word substitution (Chapter~\ref{ch:path}) is the strongest of the earlier
+approaches by the reward. Its $R$ of 0.393 is close to the best student
+(0.410) and above the fine-tuned students and Qwen's v2. It reaches that
+with real poetry: 62\% of its lines are new and the rest are the source's,
+and the source is a real poem, so its style features (part-of-speech
+shares, lexical diversity, line lengths) look like a poet's. Its
+characteristic-word hit rate (0.109) is the highest of any system except
+the teacher, because inserting the target's characteristic words is what
+it does. The judge, which reads words, assigns 18.7\% of its outputs to the
+target, level with the fine-tuned Qwen student (difference $+0.019$,
+$[-0.017, +0.058]$); the reward classifier, which reads character
+sequences across the whole poem, assigns only 4.5\%. That a method which
+leaves more than a third of the source unchanged scores almost as well as
+the best student shows how much of the reward measures \emph{poetry} in
+general rather than the target's poetry.
+
+\section{Qwen3-4B}
+
+\paragraph{Fine-tuning teaches the task.} After fine-tuning, the Qwen
+student does what was asked in form: every output is in Cyrillic and free
+of markdown, only one in ten contains a copied line, and the poems have
+close to the target's shape (structural fit 0.849, against 0.768 for the
+authors' own poems, which vary more than their averages). The judge
+assigns 16.7\% of its outputs to the requested author. Two things go wrong.
+31\% of the outputs are degenerate, mostly through repeated lines. And
+the outputs are not spread over the ten voices: a third of them are read
+as Конески by the reward classifier, whichever author was requested.
+
+\paragraph{GRPO raises the reward.} Both GRPO runs raise the reward that
+they were trained on and its neutral version: v1 from 0.266 to 0.410, and
+above the fine-tuned student on 94\% of the pairs; v2 to 0.351, above it on
+81\%. v1 reduces the degenerate outputs from 31\% to 7.5\%, the level of
+real poems, and doubles the content part of the reward. Over training, the
+style groups with the most variation within a group rose the most: lexical
+diversity from 0.49 to 0.71 and part-of-speech bigrams from 0.64 to 0.84
+(Figure~\ref{fig:curves}).
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{grpo_training_curves.pdf}
+\caption{Reward components during the two Qwen GRPO runs (mean over the 32
+poems of each step, 25-step moving average). Only the components on a
+common scale are shown; the full reward is not comparable between v1 and
+v2, which use different weights.}
+\label{fig:curves}
+\end{figure}
+
+\paragraph{GRPO does not make the poems more like the author.} The judge
+assigns fewer of v1's outputs to the target than the fine-tuned student's
+($-0.043$, $[-0.079, -0.006]$), and the reward classifier agrees
+($-0.039$, $[-0.071, -0.006]$). One of the seven parts of the style
+reward is the reward classifier's probability for the target author; during
+training it did not rise but \emph{fell}, from 0.102 to 0.078 on average. The content gain also came
+partly from copying: 44\% of v1's outputs carry a near-copied source line,
+against 11\% before. A copied line costs only its share of the content
+reward, one line in twenty costs 5\%, and a closer paraphrase of the rest
+gains more than that.
+
+\paragraph{v2 holds the classifier, not the judge.} The second run weighted
+the classifier more heavily and cubed the copy gate
+(Chapter~\ref{ch:method}). The copying fell to 30.5\% of outputs and the
+reward classifier returned to the fine-tuned level ($+0.002$,
+$[-0.030, +0.034]$), above v1 ($+0.041$, $[+0.013, +0.069]$). The judge
+did not follow: v2 is below the fine-tuned student on it as much as v1 is
+($-0.043$, $[-0.073, -0.011]$), and level with v1 ($0.000$,
+$[-0.032, +0.032]$). A gain on the reward classifier that the judge does
+not see is the signature of a gamed reward
+(Chapter~\ref{ch:eval}): v2 learned something the character-n-gram
+classifier responds to, not something that makes the poem read as the
+author. The cost was the repetition: with the classifier's weight at 5.6,
+lexical diversity and part-of-speech bigrams hold a much smaller share of
+the style reward, they rose far less in training, and the degenerate
+outputs returned to 29\%.
+
+\paragraph{Validation and test agree.} Table~\ref{tab:val-test} sets the
+two splits side by side. The reward, the repetition and the copying
+replicate closely: every $R$ is within 0.013 of its validation value.
+Author identification is where they differ. On validation, v2 looked level
+with the fine-tuned student on the judge (0.150 against 0.158); on test,
+both GRPO runs are below it.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{lrrrrrr}
+\toprule
+& \multicolumn{2}{c}{SFT} & \multicolumn{2}{c}{GRPO v1} & \multicolumn{2}{c}{GRPO v2} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+& val & test & val & test & val & test \\
+\midrule
+$R$ (equal weights)          & .254 & .266 & .406 & .410 & .350 & .351 \\
+copied (\%)                  & 8.1  & 10.7 & 44.4 & 44.0 & 33.8 & 30.5 \\
+degenerate (\%)              & 30.1 & 30.9 & 5.3  & 7.5  & 25.4 & 29.4 \\
+classifier top-1             & .158 & .129 & .079 & .090 & .135 & .131 \\
+judge top-1                  & .158 & .167 & .130 & .124 & .150 & .124 \\
+read as Конески (\%)         & 36.3 & 33.0 & 21.8 & 27.0 & 35.9 & 34.8 \\
+\bottomrule
+\end{tabular}
+\caption{The Qwen student on the 468 validation and the 466 test pairs.}
+\label{tab:val-test}
+\end{table}
 
 \section{Author identification per target}
-\pending{to write}
+
+The averages hide how uneven identification is across the targets.
+Table~\ref{tab:per-target} gives the judge's top-1 for each target, with
+the targets ordered by how many training poems the corpus has for them.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+& Train & \multicolumn{3}{c}{Qwen3-4B} & \multicolumn{2}{c}{Gemma~4 E4B} & \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-7}
+Target author & poems & SFT & v1 & v2 & SFT & GRPO & Teacher \\
+\midrule
+Блаже Конески       & 146 & .652 & .457 & .478 & .565 & .478 & .978 \\
+Пијан Славеј        & 128 & .558 & .442 & .535 & .419 & .465 & .744 \\
+Ефтим Клетников     & 108 & .404 & .234 & .234 & .383 & .255 & .936 \\
+Славко Јаневски     &  56 & .000 & .000 & .000 & .021 & .043 & .234 \\
+Влада Урошевиќ      &  49 & .021 & .043 & .000 & .085 & .000 & .702 \\
+Катица Ќулавкова    &  48 & .000 & .000 & .000 & .000 & .000 & .022 \\
+Братислав Ташковски &  44 & .022 & .000 & .022 & .000 & .000 & .196 \\
+Веле Смилевски      &  39 & .043 & .021 & .021 & .043 & .000 & .766 \\
+Ристо Лазаров       &  38 & .000 & .043 & .000 & .000 & .000 & .404 \\
+Адем Гајтани        &  37 & .020 & .040 & .000 & .000 & .020 & .400 \\
+\bottomrule
+\end{tabular}
+\caption{Judge top-1 per requested target author on the test pairs (43--50
+pairs per target). Train poems: the author's poems in the training split.}
+\label{tab:per-target}
+\end{table}
+
+The students are recognised as their target for three authors only:
+Конески, Пијан Славеј and Клетников, the three with more than a hundred
+training poems. For the other seven, every student is at 0--9\%, before
+and after GRPO. The teacher's data does not explain this: the teacher
+wrote between 108 and 120 poems for every target, so the students saw as
+many examples for Гајтани as for Конески. What separates the three is the
+size of their part of the corpus. Two readings are possible, and the
+results do not decide between them. Either the students learned these
+three voices because they are the ones best represented in what the
+classifiers and the teacher's scaffold were built from, or the classifiers
+lean towards the large authors and assign a generic poem to them. The
+base Qwen model supports the second reading at least in part: with no
+training at all, the judge assigns 28\% of its Конески outputs to Конески,
+and 36.5\% of all its outputs to him.
+
+GRPO lowers the three identified targets rather than raising the others.
+For Конески the judge falls from 0.652 to 0.457 (v1) and 0.478 (v2), even
+where v2 raises the reward classifier for him (from 0.587 to 0.652). For
+the seven small authors there is nothing to lower or raise.
+
+The teacher recognisably writes eight of the ten authors, at 0.20 or more,
+including three with fewer than forty training poems: Смилевски (0.766),
+Лазаров (0.404) and Гајтани (0.400). The voices of the small authors can be
+reached with this corpus, when the description of the author is in the
+prompt.
 
 \section{The decoding baseline}
-\pending{to write}
+
+On the validation pairs, the fine-tuned Qwen student with a repetition
+penalty of 1.1 and no further training removes the repetition almost
+entirely: 0.2\% of its outputs are degenerate, against 30\% without the
+penalty and 5\% for v1. It is also recognised as the target more often than
+either GRPO run. The judge assigns 17.5\% of its outputs to the target,
+more than v1 ($+0.045$, interval excluding zero) and level with v2
+($+0.026$, $[-0.013, +0.062]$); the reward classifier assigns 18.2\%, more
+than v1 by $+0.103$. Only 20\% of its outputs are read as Конески,
+against 36\% for v2.
+
+What the penalty gives up is content. Its content-word recall is 0.114,
+against 0.174 without the penalty and 0.338 for v1, and its reward is 0.314.
+By the reward, GRPO is clearly better. On author identification, eight
+hours of GRPO bought nothing that a decoding setting does not give without
+training, and on repetition the decoding setting does better.
 
 \section{The teacher}
-\pending{to write}
+
+On the test pairs the judge assigns 53.6\% of the teacher's poems to the
+target (validation: 50.6\%), 81\% of the 66.3\% that the authors' own
+unseen poems reach. The reward classifier assigns 59.9\%. The teacher is
+the best system on every style measure: the highest style reward (0.684),
+the best structural fit (0.949), almost no degenerate outputs (0.4\%) and
+almost no copying (2.8\%). Only a fifth of its poems are read as Конески,
+against a third for the fine-tuned students.
+
+Its full reward (0.403) is nevertheless no higher than GRPO's, because its
+content part is the lowest of any system that does the task (0.121). The
+teacher writes a new poem on the source's subject rather than carrying its
+lines over, and the line-by-line comparison of the content reward scores
+that barely above an unrelated poem. Whether the teacher's poems keep the
+source's content in a sense a reader would accept is one of the questions
+of the human evaluation.
+
+The gap between the teacher and the students on the judge, 0.536 against
+0.12--0.17, is the part of the teacher's ability that fine-tuning on about
+115 examples per author does not transfer. Against the fine-tuned Qwen
+student, the difference is $+0.369$, $[+0.322, +0.416]$.
 
 \section{Gemma 4 E4B against Qwen3-4B}
-\pending{to write}
+
+The second student was trained to tell properties of Qwen3-4B from
+properties of the method, and it behaves the same way. After fine-tuning,
+Gemma is level with Qwen on the judge ($-0.019$, $[-0.054, +0.017]$) and
+slightly ahead on the reward ($+0.028$); it repeats less (17.6\% degenerate
+against 30.9\%) and fits the target's structure better (0.904). GRPO then
+does to Gemma what it did to Qwen. The reward rises by $+0.103$
+($[+0.094, +0.111]$) and beats the fine-tuned model on 87\% of the pairs,
+almost entirely through content (0.149 to 0.348), with a copied line in
+35\% of the outputs. Author identification does not improve (judge
+$-0.026$, $[-0.058, +0.006]$; reward classifier $-0.015$,
+$[-0.052, +0.021]$), and the degenerate outputs rise from 17.6\% to
+30.5\%. Against Qwen's v2, trained with the same reward, Gemma is ahead on
+the reward by $+0.045$ and level on the judge ($-0.002$,
+$[-0.028, +0.026]$).
+
+The per-target pattern is the same as well (Table~\ref{tab:per-target}):
+Конески, Пијан Славеј and Клетников carry the average, and the other seven
+targets are at 0--9\% for both Gemma models. The style collapse and the
+missing gain in author identification therefore belong to the data and the
+method, not to one particular model.
 
 \section{Human ratings}
-\pending{to write}
+
+\pending{Human ratings: mean per system and question, agreement between
+raters, and how the ratings relate to the automatic measures.}

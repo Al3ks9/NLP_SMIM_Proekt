@@ -1,17 +1,154 @@
 % !TEX root = main.tex
 \chapter{Stylometric foundation}\label{ch:stylometry}
 
-\section{Author style profiles}
-\pending{to write}
+Before a model can be asked to write like a poet, ``like that poet'' has to
+be expressed in numbers. This chapter describes the measurements that do
+it: each author's style profile, their characteristic words, the graph that
+links authors and words, and the two classifiers that judge whether a poem
+reads as the work of a given author. The same measurements are used in
+three places later on: in the teacher's prompt (Chapter~\ref{ch:method}), in
+the reward for reinforcement learning, and in the evaluation
+(Chapter~\ref{ch:eval}). A profile is built for each of the 24 authors with
+at least five poems.
 
-\section{TF-IDF palettes}
-\pending{to write}
+\section{Author style profiles}
+
+An author's profile is a small set of measurable features computed from the
+tagged corpus (Chapter~\ref{ch:data}). Every feature is also computed per
+poem, by the same code, so the reward measures a generated poem exactly as
+the profile describes the author.
+
+\begin{itemize}
+  \item \emph{Part-of-speech composition.} The shares of nouns, verbs,
+        adjectives, adverbs and proper nouns among content words. The
+        differences are large: verbs are 31\% of Пијан Славеј's content
+        words and 17\% of Веле Смилевски's.
+  \item \emph{Lexical diversity.} The plain type--token ratio falls as a
+        text grows, and the authors in the corpus have between 232 and
+        8,538 content tokens. Across them the ratio correlates with token
+        count at $r=-0.76$: it measures the size of the author's body of
+        work more than the richness of their vocabulary. The profile
+        therefore uses MATTR \citep{covington2010mattr}, the ratio averaged
+        over every window of 200 lemmas, whose correlation with token count
+        is $r=-0.04$.
+  \item \emph{Structure.} Average tokens per line, lines per poem, stanzas
+        per poem and lines per stanza. This is where the authors differ
+        most: Ристо Лазаров writes in short stanzas of about three lines,
+        while Лилјана Дирјан writes poems with almost no breaks, 15.6 lines
+        per stanza on average.
+  \item \emph{Part-of-speech bigrams.} The distribution of pairs of
+        adjacent parts of speech (an adjective before a noun, say) captures
+        the syntax of the line independently of the particular words.
+  \item \emph{Rhyme endings.} The frequency distribution of each line's
+        final syllable, taken from the last real word of the line:
+        line-final punctuation and dashes, common in Macedonian poetry, are
+        skipped.
+\end{itemize}
+
+The first three groups are numbers and the last two are distributions. When
+a poem is scored, each number is compared with the mean and the standard
+deviation of the author's per-poem values, and each distribution with the
+author's own distribution, using as the yardstick how similar the author's
+real poems are to one another (Chapter~\ref{ch:method}).
+
+\section{Characteristic words}
+
+The words an author is recognised by are found with TF-IDF over the corpus
+divided by author: all of an author's poems form one document. A word
+scores highly if the author uses it often and few other authors use it.
+Words that occur in more than 85\% of the authors (mostly function words)
+are removed, and so are words used by a single author, which would single
+the author out by isolated, accidental words. The twenty highest-scoring
+words are kept for each author; for Блаже Конески they include \emph{вик},
+\emph{мрачен}, \emph{сосем} and \emph{сокол}.
+
+This list is the author's \emph{palette}. The teacher receives it in its
+prompt, filtered by how close each word is to the content of the source
+poem, and the reward measures the share of palette words in a generated
+poem. The palette is small and deliberately coarse: it does not describe a
+style, it only points at the words most typical of the author.
 
 \section{The semantic knowledge graph}
-\pending{to write}
+
+Profiles and palettes describe authors one at a time. The semantic
+knowledge graph puts them into one structure. Its nodes are the 24 authors
+and 361 words (a lemma with its part of speech) frequent enough in the
+corpus. There are four kinds of edges: author--word, if the word is in the
+author's palette (394); word--word, if the two words occur together in at
+least two poems (6,301); word--word, if their embeddings from the
+multilingual model \texttt{paraphrase-multilingual-mpnet-base-v2} are
+similar enough (5,908); and author--author, by the overlap of their
+vocabularies (43).
+
+Word centrality (PageRank) and communities (the Louvain algorithm) are
+computed on the graph. The most central words, \emph{живот}, \emph{наш},
+\emph{сон}, \emph{бел} and \emph{нов}, are shared by most of the poets. The
+graph served mainly the first approach, word substitution
+(Chapter~\ref{ch:path}), where it supplies the replacement candidates; for
+the students it matters only through the embeddings, which the selection of
+the teacher's example lines uses.
 
 \section{Two author classifiers}
-\pending{The reward classifier and the independent judge.}
 
-\section{Validation of the pipeline}
-\pending{Tagger migration, fixed bugs, community artifact.}
+Whether a poem reads as the author is ultimately decided by a classifier: a
+model that estimates, for a given poem, the probability that each author
+wrote it. This work uses two, with different roles.
+
+\paragraph{The reward classifier.} The first represents a poem by character
+n-grams (two to four characters, within word boundaries) and predicts the
+author with a linear SVM whose outputs are calibrated into probabilities.
+Character n-grams capture suffixes, articles and frequent stems, which
+suits a morphologically rich language. In five-fold cross-validation it
+identifies the author of 88.3\% of the ten target authors' poems. Its
+probability for the target author is part of the reinforcement-learning
+reward.
+
+\paragraph{The judge.} A model trained to raise a classifier's score will
+raise it whether or not the poem really reads as the author: it is enough
+to find the cues the classifier responds to. The reward classifier
+therefore cannot also be the measure of success. It was, moreover, trained
+on the whole corpus, validation and test poems included, so on real poems
+it identifies every author.
+
+The second classifier, the \emph{judge}, differs from the first in
+everything a model could exploit. It is trained on training-split poems
+only, so every validation and test poem is unseen. It uses words and word
+pairs instead of character n-grams, and logistic regression instead of an
+SVM. It is never used in the reward, which a test in the code enforces. On
+the unseen poems of the ten target authors it identifies the author of
+66.3\% of poems, and of 53.4\% across all 23 authors with enough training
+poems. The 66.3\% is the ceiling to expect from a generated poem: not even
+the author's real poems are recognised more often.
+
+If reinforcement learning raises the reward classifier's score but not the
+judge's, the model has fooled the classifier rather than learned the
+author's voice. That is what happens in Chapter~\ref{ch:results}.
+
+\section{Validating the foundation}
+
+The stylometric foundation was built before the students and checked
+several times. Three findings from those checks matter for the rest of the
+work.
+
+\paragraph{The tagger switch.} The corpus was first tagged with spaCy's
+Macedonian model. It was replaced by CLASSLA-Stanza, which lemmatises
+inflected forms correctly and gives the full morphosyntactic description
+that word substitution needs to inflect replacement words. The whole
+foundation was rebuilt on the new tags, and the graph's communities changed
+more than rerunning the algorithm alone would change them: new lemmas
+change the edges the communities are built from.
+
+\paragraph{A community without words.} After the switch, one community held
+thirteen authors and only two words: it was held together by author--author
+edges with no shared vocabulary behind them. Communities are now found in
+the graph without those edges, so every community that contains authors
+rests on words they share. The author--author edges stay in the graph for
+the other measures.
+
+\paragraph{Rhyme.} The first version of the profile took a line's rhyme
+ending as its last three characters, without removing punctuation. Because
+Macedonian poets often end a line with a dash or a comma, all 24 profiles
+had punctuation among their five most frequent endings; for Блаже Конески
+these were \emph{--}, \emph{на,} and \emph{на.}. With the fix, which takes
+the last syllable of the last real word, the most frequent endings are real
+Macedonian suffixes such as \emph{-та}, \emph{-те} and \emph{-на}.
