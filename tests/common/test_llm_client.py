@@ -320,3 +320,37 @@ def test_call_vllm_requests_thinking_and_keeps_delimiters(monkeypatch):
 
 def test_vllm_is_a_registered_backend():
     assert lc.BACKENDS['vllm'] is lc.call_vllm
+
+
+@pytest.mark.parametrize('exc', [TimeoutError('The read operation timed out'),
+                                 ConnectionResetError('reset by peer')])
+def test_post_retries_socket_timeouts_and_dropped_connections(monkeypatch, exc):
+    calls = []
+
+    class _Resp(io.BytesIO):
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+
+    def fake_urlopen(req, timeout):
+        calls.append(1)
+        if len(calls) == 1:
+            raise exc
+        return _Resp(json.dumps({'ok': True}).encode())
+
+    monkeypatch.setattr(lc.urllib.request, 'urlopen', fake_urlopen)
+    monkeypatch.setattr(lc.time, 'sleep', lambda s: None)
+
+    assert lc._post('https://x/y?key=secret', {}, {}, timeout=1) == {'ok': True}
+    assert len(calls) == 2
+
+
+def test_post_gives_up_on_persistent_timeout(monkeypatch):
+    def fake_urlopen(req, timeout):
+        raise TimeoutError('The read operation timed out')
+
+    monkeypatch.setattr(lc.urllib.request, 'urlopen', fake_urlopen)
+    monkeypatch.setattr(lc.time, 'sleep', lambda s: None)
+
+    with pytest.raises(RuntimeError, match='TimeoutError') as ei:
+        lc._post('https://x/y?key=secret', {}, {}, timeout=1, max_retries=2)
+    assert 'secret' not in str(ei.value)

@@ -1694,5 +1694,13 @@
     "model": "gemma-4-31b-it",
     "prompt_version": 2,
     "generated_at": "2026-11-09T09:48:04.638858+00:00"
+  },
+  "cd849ae27a7645504aa8ac55e0e32d07eae223f302dea32a1f7dd5ac08a365cd": {
+    "summary": "The poem centers on milk, moving from the domestic image of it boiling in a pot to its role as a primal elixir that nourishes infants and symbolizes purity. It evokes images of nursing babies, Cleopatra, and calves to explore the theme of life's beginning and the instinctive human longing for the security of childhood. The mood is a mixture of cozy nostalgia and a deep, primal yearning for innocence.",
+    "author": "Ива Петреска",
+    "title": "Млеко",
+    "model": "gemma-4-31b-it",
+    "prompt_version": 2,
+    "generated_at": "2026-11-15T16:31:03.354299+00:00"
   }
 }

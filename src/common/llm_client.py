@@ -57,6 +57,12 @@ def _post(url: str, body: dict, headers: dict, timeout: int,
             detail = f'Cannot reach {url}: {e.reason}'
             if attempt == max_retries:
                 raise RuntimeError(detail)
+        # A read timeout mid-response (Gemma 4 can reason for minutes) or a
+        # dropped connection surfaces as a bare socket error, not URLError.
+        except (TimeoutError, ConnectionError) as e:
+            detail = f'{type(e).__name__} from {url.split("?")[0]}: {e}'
+            if attempt == max_retries:
+                raise RuntimeError(detail)
 
         # Exponential backoff with jitter so concurrent callers don't retry in lockstep.
         delay = BASE_DELAY * (2 ** attempt) + random.uniform(0, BASE_DELAY)
