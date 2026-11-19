@@ -1,5 +1,134 @@
 % !TEX root = main.tex
 \chapter{Examples}\label{app:examples}
 
-\section{One example per stage}
-\pending{to write}
+This appendix shows every system's output for one test pair: Братислав
+Ташковски's \emph{Филозофско решавање на малата утринска расправија}
+rewritten in the style of Блаже Конески. The pair was chosen because the
+source is short; it is not a typical case, because the judge assigns the
+teacher's poem to Конески, which happens for about half of the teacher's
+poems. Below each poem are the authors that the judge and the reward
+classifier assign it to, and its reward with equal weights. Long outputs
+are shortened to their first stanza.
+
+\newcommand{\poem}[1]{\begin{quote}\small #1\end{quote}}
+\newcommand{\verdict}[3]{\noindent{\footnotesize Judge: #1. Reward
+classifier: #2. $R$ = #3.}\par\medskip}
+
+\section*{Source}
+\poem{Не заслужува оваа сабота \\
+да биде прогласена за ден за кавга.Убеден сум дека до пладне \\
+заедно ќе го констатираме тоа. \\
+Ние сме најголемите туркачи на каменот, \\
+Сизиф за нас е почетник, \\
+аматер во туркање по угорнина.}
+
+\section*{Teacher (Gemma 4 31B with the full prompt)}
+\poem{Тешко сега молчам, сабота е, \\
+тиво се вие старата мака. \\
+Убеден сум дека не ни треба \\
+лута расприра, што тешко вика. \\
+Заслужува душата мирно да спие, \\
+спрема нас тече темна река, \\
+каде се топи секоја тага, \\
+мина лутата ноќ, сега тишина. \\[1ex]
+Постојано туркаме една тешка камена, \\
+по стрмна угорнина, бавно се влече. \\
+Не сме почетници во оваа мака, \\
+ниту аматер што лесно се заборава. \\
+Прогласена е оваа тешка патека, \\
+констатира срцето со тива песна. \\
+Станавме туркачи на вечна тежина, \\
+што цврсто држиме за една рака.}
+\verdict{Конески}{Конески}{0.484}
+The poem keeps the Saturday, the quarrel avoided, Sisyphus and the uphill
+stone, and works in palette words from the prompt (\emph{спрема},
+\emph{мина}, \emph{мака}, Appendix~\ref{app:prompts}). The line
+\emph{мина лутата ноќ} is close to the example line \emph{Но мина лутата
+мака} that the prompt told it not to reuse. Some of its forms are wrong
+(\emph{расприра}, \emph{тешка камена}).
+
+\section*{Word substitution}
+\poem{Не гласи оваа сабота \\
+да биде голема за ден за кавга.верен сум дека до пладне \\
+заедно ќе го мрзне тоа. \\
+Ние сме најголемите туркачи на каменот, \\
+Сизиф за нас е почетник, \\
+аматер во туркање по угорнина.}
+\verdict{Конески}{Ташковски}{0.335}
+Four words are replaced, among them \emph{заслужува} by \emph{гласи} and
+\emph{констатираме} by \emph{мрзне}, and the rest is the source.
+
+\section*{Qwen3-4B, untuned}
+The base model returns the source poem unchanged, then twice more under the
+heading \emph{(Превод во стилот на Блаже Конески:)}. The judge assigns
+this copy of a Ташковски poem to Конески, an example of its lean towards
+the largest author (Chapter~\ref{ch:results}). $R$ = 0.093.
+
+\section*{Qwen3-4B, fine-tuned}
+\poem{Скопје, тишината, сивиот прагот. \\
+Камен, тежок, студената угорнина. \\
+Срцето, болката, тешката талката. \\
+Проба, нити, сиваат сите нитите. \\
+Срцето чука, тешка талката. \\
+Уморниот човек, празна уморната.}
+\noindent{\footnotesize (three more stanzas of the same kind)}\par
+\verdict{Пијан Славеј}{Конески}{0.228}
+Lists of nouns with no verbs, many of them with the article on both the
+adjective and the noun (\emph{тешката талката}), and the same words
+repeated across the stanzas.
+
+\section*{Qwen3-4B, GRPO v2}
+\poem{Сега, во темната, тешка ноќта, \\
+среде сива, тешка прашината, \\
+сокол-гледа, ладна, сива стварноста, \\
+тешка мака, длабока, сива сенката, \\
+аматерски чекор, бавна, тешка талката, \\
+среде сива, тешка прашината.}
+\noindent{\footnotesize (three more stanzas of the same kind)}\par
+\verdict{Клетников}{Конески}{0.220}
+Longer than the fine-tuned poem, and built on a refrain (\emph{среде сива,
+тешка прашината}) that recurs in every stanza.
+
+\section*{Gemma 4 E4B, fine-tuned}
+\poem{Тешко туркаме тешки камен, \\
+длабока угорнина ни насмева, \\
+камен силно ни седи на раката, \\
+аматер сме во оваа борба, \\
+заедно го плени оваа патека, \\
+кај планина Пирин стоиме, \\
+срцето силно во градите чука, \\
+како сива сенка се движи. \\[1ex]
+Прогласена сабота ни се расипе, \\
+кавга силно ни се разбуди, \\
+до пладне констатираме ја вистината, \\
+како силен ветер ни дува, \\
+сè се претвора во прашина, \\
+како сива завеса се спушта, \\
+камен се враќа во дното, \\
+срцето тивко во нас замолкна.}
+\verdict{Клетников}{Клетников}{0.423}
+The most readable of the student poems: it keeps the stone, the uphill
+road, the Saturday and the quarrel, in mostly correct Macedonian, but adds
+a mountain (\emph{Пирин}) that has nothing to do with the source.
+
+\section*{Gemma 4 E4B, GRPO}
+\poem{Туркаме каменот на угорнината, \\
+заедно го туркаме, \\
+камен тешко го туркаме, \\
+Сизиф почеток на патот, \\
+аматер сме, туркач сме, \\
+камен го туркаме, \\
+на угорнина стоиме, \\
+сабота на прагот. \\[1ex]
+Прогласена е кавгата, \\
+прогласен е ден за кавгата, \\
+кавгата се случува, \\
+аматер сме, туркач сме, \\
+заслужуваме ли кавгата, \\
+кавгата се случува, \\
+до пладне констатираме, \\
+кавгата се случува, \\
+кавгата.}
+\verdict{Пијан Славеј}{Ташковски}{0.361}
+Close to the source's words, as GRPO taught both students, and repetitive:
+\emph{кавгата се случува} three times, \emph{туркаме} four.

@@ -1,0 +1,88 @@
+% !TEX root = ../main_mk.tex
+\chapter{Повторливост}\label{app:repro}
+
+Кодот, корпусот, поделбата на множества, податоците од учителот, сите
+генерирања што се оценувани и страницата за човечка проценка се во
+репозиториумот на проектот.\footnote{\url{https://github.com/Al3ks9/NLP_SMIM_Proekt}}
+Обучените модели не се, поради нивната големина, но секој од нив може
+повторно да се изгради со командите подолу. Зависностите на Python се
+фиксирани во \texttt{uv.lock}; кодот во Python се извршува со
+\texttt{uv run}, а задачите на графичка картичка се извршуваат како
+задачи во Slurm, во контејнер на Singularity изграден од истата датотека.
+Секој случаен избор (поделбата, изворните песни, паровите за евалуација,
+семињата при генерирањето) има фиксно семе, па повторувањето на командата
+ги дава истите парови; песните се генерираат со случајно земање
+примероци, па ново генерирање дава други песни со иста статистика.
+
+\section{Основни артефакти}
+
+\begin{footnotesize}
+\begin{verbatim}
+uv sync
+uv run python -c "import classla; classla.download('mk')"
+uv run python -m common.corpus.make_splits
+uv run python -m common.tagging.pos_tag_corpus
+uv run python -m common.stylometry.tfidf_authors
+uv run python -m common.stylometry.style_profiler
+uv run python -m common.knowledge_graph.build_skg
+uv run python -m common.knowledge_graph.enrich_skg
+uv run python -m common.knowledge_graph.add_embeddings
+uv run python -m common.knowledge_graph.graph_analytics
+uv run python -m common.stylometry.classifier
+uv run python -m common.tagging.build_morph_lookup
+uv run python -m common.evaluation.judge_classifier --rebuild
+uv run python -m students.shared.build_reward_calibration
+\end{verbatim}
+\end{footnotesize}
+
+\section{Податоци од учителот}
+
+По еден процес за секој целен автор; извршувањето може да се прекине и
+повторно да се започне. Последниот аргумент го избира множеството:
+податоците за обука, или излезите на учителот на валидациските и на
+тест-паровите, кои служат за споредба.
+
+\begin{footnotesize}
+\begin{verbatim}
+src/gemma_teacher/generate_synthetic_parallel.sh <poems-per-author> 10 1 42
+src/gemma_teacher/generate_synthetic_parallel.sh 50 10 1 42 val
+src/gemma_teacher/generate_synthetic_parallel.sh 50 10 1 42 test
+\end{verbatim}
+\end{footnotesize}
+
+\section{Ученици}
+
+Од коренот на репозиториумот, откако контејнерот еднаш ќе се изгради со
+\texttt{src/students/shared/hpc/build.sh}. \texttt{FAMILY=gemma4} го
+избира ученикот Gemma; Qwen е стандарден.
+
+\begin{footnotesize}
+\begin{verbatim}
+sbatch src/students/shared/hpc/train_sft.slurm
+sbatch src/students/shared/hpc/train_grpo.slurm \
+       --style-weight 0.3 --content-weight 0.7            # Qwen GRPO v1
+sbatch src/students/qwen/hpc/train_grpo_v2.slurm          # Qwen GRPO v2
+sbatch src/students/gemma/hpc/train_grpo_gemma.slurm      # Gemma GRPO
+\end{verbatim}
+\end{footnotesize}
+
+\section{Евалуација}
+
+\begin{footnotesize}
+\begin{verbatim}
+sbatch src/students/shared/hpc/eval_test.slurm base|sft|grpo-v1|grpo-v2
+FAMILY=gemma4 sbatch src/students/shared/hpc/eval_test.slurm base|sft|grpo
+uv run python -m word_substitution.generate_pairs \
+    --pairs-from data/validation_generations/base-Qwen3-4B_test.csv \
+    --output data/validation_generations/word-substitution_test.csv
+sbatch src/students/shared/hpc/eval_test.slurm score
+uv run --with matplotlib python -m students.shared.data_limit \
+    --rows data/validation_generations/test_comparison_rows.csv
+uv run python -m students.shared.human_eval summarize
+\end{verbatim}
+\end{footnotesize}
+
+Чекорот за оценување ги запишува \texttt{test\_comparison\_rows.csv}
+(по еден ред за систем и пар) и \texttt{test\_comparison\_summary.csv}
+(просеците од Поглавје~\ref{ch:results}) во
+\texttt{data/validation\_generations/}.

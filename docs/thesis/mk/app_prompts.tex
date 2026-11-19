@@ -1,0 +1,127 @@
+% !TEX root = ../main_mk.tex
+\chapter{Барања и хиперпараметри}\label{app:prompts}
+
+\section{Барањето на учителот}
+
+Барањето на учителот е составено од деловите опишани во
+Поглавје~\ref{ch:path}. Подолу е барањето за парот од
+Прилог~\ref{app:examples}, точно како што беше пратено на англиски,
+како и сите барања. Резимето го напиша самиот модел на учителот, со
+посебно барање:
+
+\begin{footnotesize}
+\begin{verbatim}
+Summarize the content, imagery, and theme of the following Macedonian
+poem in 2-3 sentences. Describe WHAT the poem is about -- its subject, its
+concrete images, and its mood -- not its style, form, or word choice. Reply
+in English, with the summary only, no explanation.
+
+{poem_text}
+\end{verbatim}
+\end{footnotesize}
+
+Самото барање, со резимето, десетте најкарактеристични полнозначни
+зборови на изворот, стилскиот профил на целниот автор опишан со зборови,
+осум зборови од палетата поврзани со содржината на изворот, десет
+примерни стиха (пет групи, по два стиха) и структурните цели:
+
+\begin{footnotesize}
+\begin{verbatim}
+Rewrite this poem's content in another poet's style.
+
+Source poem summary (in English; the source poem itself is Macedonian):
+The speaker urges a companion to avoid conflict on a Saturday,
+suggesting that their shared burdens make fighting pointless. Using the
+image of Sisyphus pushing a stone up a slope, the poem portrays the
+speakers as masters of endless, grueling struggle. The mood is one of
+weary solidarity and stoic resilience.
+
+Key content/imagery to preserve: аматер, заслужува, констатира,
+прогласен, туркач, туркање, почетник, убеден, угорнина, сабота
+
+Target author: Блаже Конески
+
+Style profile: Блаже Конески leans away from nouns, toward action and
+description over naming. Блаже Конески is verb-driven, favouring action
+and event over static imagery. Блаже Конески leans on adjective-heavy,
+descriptive imagery. Блаже Конески modifies frequently with adverbs —
+manner and degree are foregrounded. Блаже Конески names proper nouns at
+a middling rate for the corpus. Блаже Конески has middling lexical
+diversity for the corpus. Блаже Конески writes lines of middling length
+for the corpus. Блаже Конески writes shorter poems than most poets in
+the corpus. Блаже Конески organizes poems into fewer stanzas than most
+in the corpus. Блаже Конески writes long stanzas compared to most poets
+in the corpus. In word order, this poet frequently pairs adjectives
+directly before nouns and often moves straight from a noun into a verb.
+Lines often end in sounds like "-е", "-та", "-ка", "-ва", "-на".
+
+Characteristic vocabulary (use where natural, don't force all of them):
+сокол, спрема, мина, мрзне, оро, мака, вик, гласи
+
+Example lines in Блаже Конески's voice (tone/rhythm reference only — do
+not reuse their imagery or specific phrasing):
+  не цвеќе било – девојчинско оро,
+  Ах, тоа е хор девојчински –
+  Од некаде извира мојот порив спрема тебе,
+  воздух. Ќе тагуваат тие по лисјето, дури не истлеат сосем.
+  Мислев дека нема да ни го попречат сосем патот,
+  некаква смешка, некаква површност, –
+  А дали ќе можеш и тивка песна да зачуеш,
+  В гради, ко в бразда, со тивка смеа
+  „уште рика истата мака во мене
+  Но мина лутата мака,
+
+Instruction: Write a new poem conveying the content above, in Блаже
+Конески's style as described. Write the poem in Macedonian, in Cyrillic
+script. Do not reuse the example lines or their specific images. Aim for
+approximately 16 lines across 2 stanzas (7.2 lines per stanza),
+averaging 5.1 words per line.
+\end{verbatim}
+\end{footnotesize}
+
+\section{Барањето на учениците}
+
+Учениците гледаат само системска и корисничка порака, исто при обуката,
+при евалуацијата и при GRPO:
+
+\begin{footnotesize}
+\begin{verbatim}
+System: You rewrite Macedonian poems in a different poet's style. Given a
+        source poem and a target author, write a new poem in Macedonian,
+        in Cyrillic script, that conveys the source poem's content and
+        imagery in the target author's voice.
+
+User:   Source poem:
+        {source_poem}
+
+        Target author: {target_author}
+\end{verbatim}
+\end{footnotesize}
+
+\section{Поставки за обуката}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{p{3.4cm}p{5.6cm}p{5.6cm}}
+\toprule
+& Фино подесување & GRPO \\
+\midrule
+Почетен модел & Qwen/Qwen3-4B, google/gemma-4-E4B-it & споениот фино подесен ученик \\
+LoRA & ранг 16, $\alpha=32$, dropout 0,05 & ранг 16, $\alpha=32$, без dropout \\
+Каде се додава LoRA & сите проекции во слоевите за внимание и во слоевите со целосно поврзана мрежа & истите \\
+Податоци & 1.146 преноси на учителот & песни за обука $\times$ 9--10 целни автори \\
+Должина & 1.024 токени (Qwen), 4.096 (Gemma) & 512 нови токени \\
+Чекори & 3 епохи (210 чекори за Qwen) & 500 \\
+Серија & 16 примери & 8 барања $\times$ 4 примерока \\
+Стапка на учење & $2\times10^{-4}$, косинусна, 3\% загревање & $10^{-5}$, 10 чекори загревање \\
+Генерирање & --- & температура 0,9 \\
+Коефициент KL & --- & 0,04 \\
+Загуба & само врз одговорот & DAPO, предности нормализирани во групата \\
+Тежини на наградата & --- & $\alpha=0{,}3$, $\beta=0{,}7$ \\
+Награда v2 / Gemma & --- & класификатор 5,6, проверка за копирање на трет степен \\
+Прецизност, хардвер & bf16, една картичка & bf16, една картичка \\
+\bottomrule
+\end{tabular}
+\caption{Поставки за обуката на учениците.}
+\label{tab:config}
+\end{table}

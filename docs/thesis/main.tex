@@ -51,14 +51,67 @@
 {\LARGE\bfseries Способноста на мали јазични модели за промена на стил на македонски
 автори со примена на учење со поттикнување\par}
 \vspace{3cm}
-{\large \pending{Ментор: …}\hfill \pending{Кандидат: …}\par}
+{\large Ментор: Соња Гиевска\hfill Кандидат: Александар Димиќ\par}
 \vfill
 {\large Скопје, 2026\par}
 \end{titlepage}
 
+\newcommand{\abstracten}{%
+This thesis asks whether a small language model, given only a Macedonian
+poem and the name of a target author, can rewrite the poem in that
+author's style, and whether reinforcement learning improves the result. A
+corpus of 1,239 poems by 38 Macedonian authors is cleaned, tagged and
+profiled stylometrically. After word substitution and infilling with a
+language model proved inadequate, a large model, Gemma~4 31B, given a
+detailed description of the target author, serves as a teacher and writes
+1,146 transfers for ten target authors. Two students of about four billion
+parameters, Qwen3-4B and Gemma~4 E4B, are fine-tuned with LoRA on these
+transfers and then trained with GRPO against a reward built from the
+stylometric profiles, the similarity of content to the source, and gates
+against copying and repetition. On held-out test pairs, an author
+classifier that the training never sees recognises the requested author
+in 16.7\% and 14.8\% of the fine-tuned students' poems, against 53.6\% for
+the teacher and 66.3\% for the authors' own unseen poems. GRPO raises the
+reward but not this figure (12.4\% and 12.2\%), and when the reward's own
+classifier is weighted up, it is gamed. The students reproduce only the
+three authors with the most poems in the corpus, and two different
+students behave the same way: the limit is the data per author, not the
+model or the training method. \pending{Human ratings.}}
+
+\ifmk
 \begin{abstract}
-\pending{Апстракт --- written last (problem, method, the negative result with three or four numbers).}
+Овој труд прашува дали мал јазичен модел, кој ги добива само македонска
+песна и името на целен автор, може да ја препише песната во стилот на тој
+автор, и дали учењето со поттикнување го подобрува резултатот. Корпус од
+1.239 песни од 38 македонски автори е исчистен, означен и стилометриски
+профилиран. Откако замената на зборови и пополнувањето со јазичен модел
+се покажаа недоволни, голем модел, Gemma~4 31B, кој добива детален опис
+на целниот автор, служи како учител и пишува 1.146 преноси за десет
+целни автори. Два ученика со околу четири милијарди параметри, Qwen3-4B
+и Gemma~4 E4B, се фино подесуваат со LoRA врз овие преноси, а потоа се
+обучуваат со GRPO, со награда изградена од стилометриските профили,
+сличноста на содржината со изворот и проверки против копирање и
+повторување. На тест-паровите, класификатор на автори што обуката
+никогаш не го гледа го препознава бараниот автор кај 16,7\% и 14,8\% од
+песните на фино подесените ученици, наспроти 53,6\% кај учителот и
+66,3\% кај невидените песни на самите автори. GRPO ја зголемува
+наградата, но не и оваа бројка (12,4\% и 12,2\%), а кога на
+класификаторот во наградата му се дава поголема тежина, наградата се
+искористува. Учениците ги пресоздаваат само тројцата автори со најмногу
+песни во корпусот, а два различни ученика се однесуваат исто: границата
+се податоците по автор, а не моделот или методот на обука.
+\pending{Човечката проценка.}
 \end{abstract}
+\begin{english}
+\begin{abstract}
+\abstracten
+\end{abstract}
+\end{english}
+\else
+\begin{abstract}
+\abstracten
+\end{abstract}
+\fi
 
 \tableofcontents
 

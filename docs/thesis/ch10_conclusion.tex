@@ -1,5 +1,116 @@
 % !TEX root = main.tex
 \chapter{Conclusion}\label{ch:conclusion}
 
+This thesis asked whether a small language model, given only a source poem
+and the name of a Macedonian author, can rewrite the poem in that author's
+style, and whether reinforcement learning improves the result. To answer
+it, the work built a cleaned and tagged corpus of Macedonian poetry,
+stylometric profiles of its authors and two author classifiers; tried and
+set aside two simpler approaches, word substitution and infilling with a
+language model; built a teacher from a large model and a detailed prompt;
+distilled the teacher into two students of about four billion parameters;
+and trained both further with GRPO, against a reward built from the
+stylometric profiles.
+
+\section{The answer}
+
+With this corpus, the answer to both parts of the question is no.
+
+The students learn the task but not the voices. After fine-tuning they
+write Macedonian poems of about the right shape that rewrite the source
+rather than copy it, but an independent classifier recognises the
+requested author in only 16.7\% (Qwen3-4B) and 14.8\% (Gemma~4 E4B) of
+their poems, against 66.3\% for the authors' own unseen poems. What they
+show of a voice, they show only for the three authors with the most poems
+in the corpus, and a third of their poems are read as Конески whatever
+author was requested.
+
+Reinforcement learning raises the reward but not the resemblance to the
+author. Both GRPO runs on Qwen and the run on Gemma raise the reward on
+81--94\% of the test pairs, mostly by keeping more of the source's
+content, partly by copying it, and none of them raises the independent
+classifier's identification of the author. When the reward's own
+classifier was weighted up, the policy learned to satisfy that classifier
+without the independent one following. A repetition penalty at decoding
+time, with no training at all, does as well on the author and better on
+repetition. GRPO can only reinforce differences that already exist within
+a group of samples, and for most authors the fine-tuned students never
+produce a poem that is more like the author than their others.
+
+The teacher shows that the task is not out of reach. With the author's
+description in its prompt, it writes poems that the independent
+classifier assigns to the requested author in 53.6\% of cases, and eight
+of the ten authors are recognisable in its output. That figure is an upper
+estimate, since the teacher's prompt hands it the author's characteristic
+words and the classifier reads words. \pending{What the human ratings show
+about the teacher and the students.}
+
+The limit, then, is the data the students learn from rather than the
+size of the model or the choice of student: two different students with
+the same data behave the same way. About 115 examples per author are
+enough to teach the form of the task, and not enough to learn and keep an
+author's voice in the model's weights.
+
+\section{Lessons}
+
+Three lessons from this work apply beyond Macedonian poetry.
+
+\paragraph{A reward built from style features measures plausible poetry.}
+A reward that scores how close a poem is to an author's averages on
+part-of-speech shares, lexical diversity, line structure and rhyme is
+satisfied by most well-formed poems. Word substitution, which leaves more
+than a third of the source unchanged, scores almost as well as the best
+student. To tell authors apart, a reward has to reward what separates one
+author from the others, not only what is typical of the author.
+
+\paragraph{The reward cannot be the measure of success.} The second
+GRPO run raised the reward classifier's identification of the author while
+the independent classifier did not move. Without the second classifier,
+the run would have looked like a success. An evaluation of reinforcement
+learning needs at least one measure that the training never sees.
+
+\paragraph{GRPO amplifies; it does not create.} A group-relative update
+learns only from what varies within a group. If the starting model never
+produces the behaviour that is wanted, no weighting of the reward will
+teach it. Whether GRPO can help is decided before it is run, by how much
+the target behaviour varies in the starting model's samples, and that can
+be measured.
+
 \section{Future work}
-\pending{to write}
+
+\paragraph{More of each author.} The clearest result is that the students
+learn only the authors the corpus is rich in. Two directions follow. The
+students could first be trained further on the authors' real poems
+before fine-tuning on the teacher's transfers, so that an author's voice
+is learned from the author and not only through the teacher. And the
+corpus itself could be extended for the authors with fewer than sixty
+poems.
+
+\paragraph{A middle ground between the name and the scaffold.} The
+teacher sees the full description of the author; the students see only
+the name. A student could be given a short, fixed description of each
+author at inference time, a few characteristic words and lines, which is
+far cheaper than the teacher's prompt and would not have to be learned
+into the weights.
+
+\paragraph{A reward that separates authors.} The style reward could score
+the target author against the other authors, for example by the margin
+between the target's probability and the most probable other author,
+rather than closeness to the target alone. A gate on grammaticality, from
+the part-of-speech tagger already used for the reward, would cover what no
+current measure checks.
+
+\paragraph{Signal for GRPO.} Larger groups, a higher sampling temperature
+or a curriculum that starts from the authors the student already partly
+writes would give the group-relative update more variation to work with.
+Preference optimisation on pairs of teacher and student poems is another
+way to use the teacher's poems as a direct signal.
+
+\paragraph{The teacher's data.} The teacher's poems could be checked
+automatically before training, for grammar and for overuse of the palette,
+and the weakest discarded or regenerated, so that the students do not
+learn the teacher's faults along with its strengths.
+
+\paragraph{Evaluation.} More raters, and an author classifier that is
+less sensitive to vocabulary, would make the conclusions about the voices
+firmer than two word-based and character-based classifiers can.

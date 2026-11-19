@@ -1,5 +1,85 @@
 % !TEX root = main.tex
 \chapter{Reproducibility}\label{app:repro}
 
-\section{Commands}
-\pending{to write}
+The code, the corpus, the splits, the teacher's data, every generation
+that is evaluated and the human-evaluation page are in the project
+repository.\footnote{\url{https://github.com/Al3ks9/NLP_SMIM_Proekt}} The
+trained models are not, because of their size, but every one of them can
+be rebuilt with the commands below. Python dependencies are pinned in
+\texttt{uv.lock}; the Python code runs with \texttt{uv run}, and the GPU
+jobs run as Slurm jobs in a Singularity container built from the same lock
+file. Every random choice (the splits, the source poems, the evaluation
+pairs, the seeds of generation) is seeded, so repeating a command gives the
+same pairs; the generated poems are sampled, so a new generation gives
+different poems with the same statistics.
+
+\section{Base artefacts}
+
+\begin{footnotesize}
+\begin{verbatim}
+uv sync
+uv run python -c "import classla; classla.download('mk')"
+uv run python -m common.corpus.make_splits
+uv run python -m common.tagging.pos_tag_corpus
+uv run python -m common.stylometry.tfidf_authors
+uv run python -m common.stylometry.style_profiler
+uv run python -m common.knowledge_graph.build_skg
+uv run python -m common.knowledge_graph.enrich_skg
+uv run python -m common.knowledge_graph.add_embeddings
+uv run python -m common.knowledge_graph.graph_analytics
+uv run python -m common.stylometry.classifier
+uv run python -m common.tagging.build_morph_lookup
+uv run python -m common.evaluation.judge_classifier --rebuild
+uv run python -m students.shared.build_reward_calibration
+\end{verbatim}
+\end{footnotesize}
+
+\section{Teacher data}
+
+One process per target author; resumable, so a stopped run can be started
+again. The last argument selects the split: the training data, or the
+teacher's reference outputs on the validation and test pairs.
+
+\begin{footnotesize}
+\begin{verbatim}
+src/gemma_teacher/generate_synthetic_parallel.sh <poems-per-author> 10 1 42
+src/gemma_teacher/generate_synthetic_parallel.sh 50 10 1 42 val
+src/gemma_teacher/generate_synthetic_parallel.sh 50 10 1 42 test
+\end{verbatim}
+\end{footnotesize}
+
+\section{Students}
+
+From the repository root, after building the container once with
+\texttt{src/students/shared/hpc/build.sh}. \texttt{FAMILY=gemma4} selects
+the Gemma student; Qwen is the default.
+
+\begin{footnotesize}
+\begin{verbatim}
+sbatch src/students/shared/hpc/train_sft.slurm
+sbatch src/students/shared/hpc/train_grpo.slurm \
+       --style-weight 0.3 --content-weight 0.7            # Qwen GRPO v1
+sbatch src/students/qwen/hpc/train_grpo_v2.slurm          # Qwen GRPO v2
+sbatch src/students/gemma/hpc/train_grpo_gemma.slurm      # Gemma GRPO
+\end{verbatim}
+\end{footnotesize}
+
+\section{Evaluation}
+
+\begin{footnotesize}
+\begin{verbatim}
+sbatch src/students/shared/hpc/eval_test.slurm base|sft|grpo-v1|grpo-v2
+FAMILY=gemma4 sbatch src/students/shared/hpc/eval_test.slurm base|sft|grpo
+uv run python -m word_substitution.generate_pairs \
+    --pairs-from data/validation_generations/base-Qwen3-4B_test.csv \
+    --output data/validation_generations/word-substitution_test.csv
+sbatch src/students/shared/hpc/eval_test.slurm score
+uv run --with matplotlib python -m students.shared.data_limit \
+    --rows data/validation_generations/test_comparison_rows.csv
+uv run python -m students.shared.human_eval summarize
+\end{verbatim}
+\end{footnotesize}
+
+The scoring step writes \texttt{test\_comparison\_rows.csv} (one row per
+system and pair) and \texttt{test\_comparison\_summary.csv} (the averages
+of Chapter~\ref{ch:results}) to \texttt{data/validation\_generations/}.

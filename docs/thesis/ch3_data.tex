@@ -62,10 +62,10 @@ corrected by hand (below); intentional foreign words are left as they are.
 
 \section{Tagging and corrections}
 
-The corpus is tagged with CLASSLA-Stanza \pending{cite: Ljubešić and Dobrovoljc
-2019; Terčon and Ljubešić 2023}, using its Macedonian models, which give for
+The corpus is tagged with CLASSLA-Stanza \citep{ljubesic2019neural,
+tercon2023classla}, using its Macedonian models, which give for
 every token a lemma, a universal part-of-speech tag, a MULTEXT-East
-morphosyntactic tag \pending{cite: Erjavec 2012} and morphological features.
+morphosyntactic tag \citep{erjavec2012multext} and morphological features.
 A hand check of 70 randomly chosen tokens against their lines put the
 accuracy of the part-of-speech tag at about 96\%. The stylometric work uses only content
 words (nouns, proper nouns, verbs, adjectives and adverbs): 70,531 tokens.
@@ -125,7 +125,7 @@ For a task as specific as writing like one poet, this is very little data.
 Even the best represented author has 146 poems in the training split, and
 seven of the ten target authors have between 37 and 56
 (Table~\ref{tab:authors}). By comparison, style-transfer benchmarks such as
-\pending{cite: GYAFC (Rao and Tetreault 2018)} have tens of thousands of
+GYAFC \citep{rao2018gyafc} have tens of thousands of
 parallel sentence pairs for a single, much coarser style distinction.
 
 The synthetic data does not remove this limit. The teacher writes about
