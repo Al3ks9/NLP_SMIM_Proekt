@@ -54,7 +54,7 @@ the splits to the generated outputs, refers to poems by that identifier.
 \paragraph{Script artefacts.} 52 poems contain a Latin or Greek letter. In
 about 22 of them the letter is an artefact of digitisation: a character
 that looks like a Cyrillic one but has a different code point, such as a
-Greek \emph{о} standing for the vocative \emph{о}, or words that mix two
+Greek \emph{ο} in place of a Cyrillic \emph{о}, or words that mix two
 scripts, such as \emph{штο} or \emph{ΚАМЕН}. The rest are intentional:
 Roman numerals and about thirty poems with whole words in Latin script.
 The two cases are kept apart. Artefacts are flagged during tagging and
@@ -92,16 +92,10 @@ Three corrections are applied on top of the tagger's output:
         verb lemma in the corpus is chosen.
 \end{enumerate}
 
-Every tagging run also writes an audit of suspicious tokens, 1,813 at present,
-grouped by reason: the two tag layers disagree on the word
-class (675 tokens), a lowercase word is tagged as a proper noun (430), the
-tagger gives no tag (357, mostly dialectal clippings such as \emph{ко} and
-\emph{сал}), a form is tagged differently from its majority reading
-elsewhere in the corpus (311), and script artefacts (40). The audit is the
-review queue for new hand corrections; nothing is filtered on it directly.
-Rules that flagged tokens for being rare were tried and dropped: in poetry
-rare words and lines without a verb are normal, and such rules were right
-about 5\% of the time.
+Every tagging run also writes a list of 1,813 suspicious tokens (for
+example, the two tag layers disagree on the word class, or a lowercase word
+is tagged as a proper noun). The list only guides new hand corrections;
+nothing is filtered on it.
 
 \section{Splits}
 
@@ -109,8 +103,7 @@ The poems are split into training, validation and test sets in the ratio
 80/10/10 within each author, with a fixed random seed: 987, 126 and 126
 poems. Splitting by author guarantees that every author with at least three
 poems has at least one poem in each set; the eight authors with one or two
-poems go entirely to the training set. The split is by poem, so two poems
-that share an author and a title can fall into different sets.
+poems go entirely to the training set.
 
 The split is computed once and read by every later stage. Everything that
 is learned from data (style profiles, classifiers, the teacher's examples,

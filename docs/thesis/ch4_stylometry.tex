@@ -80,10 +80,7 @@ multilingual model \texttt{paraphrase-multilingual-mpnet-base-v2} are
 similar enough (5,908); and author--author, by the overlap of their
 vocabularies (43).
 
-Word centrality (PageRank) and communities (the Louvain algorithm) are
-computed on the graph. The most central words, \emph{живот}, \emph{наш},
-\emph{сон}, \emph{бел} and \emph{нов}, are shared by most of the poets. The
-graph served mainly the first approach, word substitution
+The graph served mainly the first approach, word substitution
 (Chapter~\ref{ch:path}), where it supplies the replacement candidates; for
 the students it matters only through the embeddings, which the selection of
 the teacher's example lines uses.
@@ -123,32 +120,3 @@ the author's real poems are recognised more often.
 If reinforcement learning raises the reward classifier's score but not the
 judge's, the model has fooled the classifier rather than learned the
 author's voice. That is what happens in Chapter~\ref{ch:results}.
-
-\section{Validating the foundation}
-
-The stylometric foundation was built before the students and checked
-several times. Three findings from those checks matter for the rest of the
-work.
-
-\paragraph{The tagger switch.} The corpus was first tagged with spaCy's
-Macedonian model. It was replaced by CLASSLA-Stanza, which lemmatises
-inflected forms correctly and gives the full morphosyntactic description
-that word substitution needs to inflect replacement words. The whole
-foundation was rebuilt on the new tags, and the graph's communities changed
-more than rerunning the algorithm alone would change them: new lemmas
-change the edges the communities are built from.
-
-\paragraph{A community without words.} After the switch, one community held
-thirteen authors and only two words: it was held together by author--author
-edges with no shared vocabulary behind them. Communities are now found in
-the graph without those edges, so every community that contains authors
-rests on words they share. The author--author edges stay in the graph for
-the other measures.
-
-\paragraph{Rhyme.} The first version of the profile took a line's rhyme
-ending as its last three characters, without removing punctuation. Because
-Macedonian poets often end a line with a dash or a comma, all 24 profiles
-had punctuation among their five most frequent endings; for Блаже Конески
-these were \emph{--}, \emph{на,} and \emph{на.}. With the fix, which takes
-the last syllable of the last real word, the most frequent endings are real
-Macedonian suffixes such as \emph{-та}, \emph{-те} and \emph{-на}.

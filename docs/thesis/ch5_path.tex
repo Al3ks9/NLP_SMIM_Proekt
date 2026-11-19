@@ -124,14 +124,6 @@ prompt contains:
         length to aim for.
 \end{itemize}
 
-Reading the assembled prompts uncovered several defects that raised no
-error. The example lines repeated the same line when a poem had a refrain
-or appeared twice in the corpus, and the model duly repeated lines. The
-summary, asked for in Macedonian, was ungrammatical, so it is now asked for
-in English, while every Macedonian element of the prompt stays Macedonian.
-Removing the Macedonian summary also removed the only hint about the
-output's language, which now has to be stated.
-
 The model mattered most. The prompt was first developed with a local
 Qwen3 14B, which repeated whole stanzas, repeated single lines, and wrote
 non-words. The same prompt sent to Gemma~4 31B produced grammatical poems
