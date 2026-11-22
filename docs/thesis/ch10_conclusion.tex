@@ -42,12 +42,15 @@ description in its prompt, it writes poems that the independent
 classifier assigns to the requested author in 53.6\% of cases, and eight
 of the ten authors are recognisable in its output. That figure is an upper
 estimate, since the teacher's prompt hands it the author's characteristic
-words and the classifier reads words. \pending{What the human ratings show
-about the teacher and the students.}
+words and the classifier reads words. Readers do not see that lead: they rate
+the teacher's poems level with the fine-tuned Gemma student's, and both far
+below the authors' real poems (2.2 and 2.3 out of 5 for sounding like the
+author, against 5.0).
 
 The limit, then, is the data the students learn from rather than the
 size of the model or the choice of student: two different students with
-the same data behave the same way. About 115 examples per author are
+the same data are recognised equally rarely by the classifier, and the one
+readers prefer, Gemma, is still far from a real poem. About 115 examples per author are
 enough to teach the form of the task, and not enough to learn and keep an
 author's voice in the model's weights.
 

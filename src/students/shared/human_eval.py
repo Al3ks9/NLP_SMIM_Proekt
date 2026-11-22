@@ -220,7 +220,7 @@ def _bootstrap_ci(xs: list, seed: int, n_boot: int = 2000) -> tuple:
 def summarize(ratings_dir: Path, key_path: Path, seed: int = 42) -> list:
     """Per system x scale: mean over items (each item averaged over raters)
     with a bootstrap 95 % interval; with two or more raters, alpha per scale
-    over all items. The control's content score is left out: a real poem by
+    over the generated items (ALL) and with the controls too (ALL+control). The control's content score is left out: a real poem by
     the target is not a rewrite of the source."""
     key = json.loads(Path(key_path).read_text(encoding='utf-8'))
     # a rater who exports twice leaves ratings_X.json and ratings_X (1).json:
@@ -257,12 +257,51 @@ def summarize(ratings_dir: Path, key_path: Path, seed: int = 42) -> list:
             rows.append({'system': system, 'scale': scale, 'n': len(xs),
                          'mean': sum(xs) / len(xs), 'ci_low': lo, 'ci_high': hi})
     if len(files) >= 2:
+        # ALL: agreement on generated poems only. The controls are near-unanimous
+        # 5s, which widen the expected disagreement and inflate alpha; that
+        # inflated figure is kept as ALL+control.
+        for label, with_control in (('ALL', False), ('ALL+control', True)):
+            for scale in SCALES:
+                units = [scales[scale] for item, scales in by_item.items()
+                         if scale in scales and (
+                             key['items'][item]['system'] != CONTROL
+                             or (with_control and scale != 'content'))]
+                rows.append({'system': label, 'scale': scale,
+                             'alpha': krippendorff_alpha_interval(units)})
+    return rows
+
+
+PAIRED = [('qwen-sft', 'qwen-grpo-v2'), ('gemma-sft', 'gemma-grpo'), ('gemma-sft', 'teacher'),
+          ('gemma-sft', 'qwen-sft'), ('teacher', 'qwen-sft')]
+
+
+def paired_differences(ratings_dir: Path, key_path: Path, contrasts=PAIRED,
+                       seed: int = 42, n_boot: int = 5000) -> list:
+    """Mean difference a - b per scale over the test pairs both systems were
+    rated on (each item averaged over raters), with a paired bootstrap 95 %
+    interval. Pairing removes the pair's own difficulty, which the per-system
+    intervals in summarize() carry as noise."""
+    key = json.loads(Path(key_path).read_text(encoding='utf-8'))['items']
+    vals = defaultdict(list)
+    for f in sorted(Path(ratings_dir).glob('ratings_*.json')):
+        for r in json.loads(f.read_text(encoding='utf-8'))['ratings']:
+            k = key[r['item_id']]
+            for scale, v in r['scores'].items():
+                vals[(k['system'], k['source_poem_id'], k['target_author'], scale)].append(v)
+    cell = {k: sum(v) / len(v) for k, v in vals.items()}
+    rows = []
+    for a, b in contrasts:
         for scale in SCALES:
-            units = [scales[scale] for item, scales in by_item.items()
-                     if scale in scales and not (scale == 'content' and
-                                                 key['items'][item]['system'] == CONTROL)]
-            rows.append({'system': 'ALL', 'scale': scale,
-                         'alpha': krippendorff_alpha_interval(units)})
+            ds = [cell[(a, p, t, scale)] - cell[(b, p, t, scale)]
+                  for (sys_, p, t, sc) in cell if sys_ == a and sc == scale
+                  if (b, p, t, scale) in cell]
+            if not ds:
+                continue
+            rng = random.Random(seed)
+            boots = sorted(sum(rng.choice(ds) for _ in ds) / len(ds) for _ in range(n_boot))
+            rows.append({'a': a, 'b': b, 'scale': scale, 'n': len(ds), 'diff': sum(ds) / len(ds),
+                         'ci_low': boots[int(0.025 * n_boot)],
+                         'ci_high': boots[int(0.975 * n_boot) - 1]})
     return rows
 
 
@@ -294,4 +333,11 @@ if __name__ == '__main__':
         for system in sorted({r['system'] for r in rows if 'mean' in r}):
             cells = [f"{means[(system, sc)]:.2f}" if (system, sc) in means else '---' for sc in SCALES]
             print(f"{system} & " + ' & '.join(cells) + r' \\')
+        print(out)
+        paired = paired_differences(args.dir, args.dir / 'items_key.json')
+        out = args.dir / 'paired_differences.csv'
+        with open(out, 'w', newline='', encoding='utf-8') as f:
+            writer = csv.DictWriter(f, fieldnames=['a', 'b', 'scale', 'n', 'diff', 'ci_low', 'ci_high'])
+            writer.writeheader()
+            writer.writerows(paired)
         print(out)

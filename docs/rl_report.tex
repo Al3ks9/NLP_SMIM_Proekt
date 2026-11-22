@@ -510,10 +510,15 @@ not close.
 \section{Status and next steps}\label{sec:next}
 
 \begin{itemize}\itemsep2pt
-  \item \textbf{Human evaluation.} A blind rating by native speakers
-    (language, coherence, poetic quality, faithfulness to the source, author
-    attribution, usability) is planned, with the target's own closest real
-    poem as a retrieval baseline.
+  \item \textbf{Human evaluation (done).} Two raters rated 20 test pairs per
+    system blind, with a real poem by the target as control
+    (\texttt{data/human\_eval/summary.csv},
+    \texttt{paired\_differences.csv}). Every system is far below the real
+    poems (usability 1.4--2.1 of 5 against 5.0); the fine-tuned Gemma is
+    level with the teacher and ahead of the fine-tuned Qwen; GRPO makes
+    Gemma clearly worse and Qwen not measurably so. Agreement on generated
+    poems is $\alpha=0.41$--$0.48$ (0.11 on language); with the all-5
+    controls included it reads 0.76--0.83, which is not reported.
 \end{itemize}
 
 \paragraph{Limitations.} One seed per run, so differences of a few points

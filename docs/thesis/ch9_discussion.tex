@@ -151,5 +151,11 @@ data reuses the same 130 source poems for all targets. Both are
 deliberate choices, but the results may not hold for a corpus with more
 poems per author or more varied sources.
 
-\paragraph{Human evaluation.} \pending{Size and reliability of the human
-evaluation, once the ratings are in.}
+\paragraph{Human evaluation.} Two raters and 20 pairs per system make
+the human evaluation small. Its intervals separate the real poems from
+every system, Gemma's fine-tuned model from its GRPO model, and both the
+fine-tuned Gemma and the teacher from the fine-tuned Qwen, but not Qwen's
+GRPO model from its fine-tuned one, nor the teacher from the fine-tuned
+Gemma. Agreement on the generated poems is moderate ($\alpha$
+0.41--0.48), and close to none on the correctness of the Macedonian
+(0.11), so that question carries little weight.

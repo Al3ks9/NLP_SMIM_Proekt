@@ -143,6 +143,32 @@ def test_summarize_same_name_two_files_are_two_raters(tmp_path):
     assert alpha['poetic'] == 1.0
 
 
+def test_alpha_excludes_controls_and_reports_them_separately(tmp_path):
+    key = _key(tmp_path / 'items_key.json')
+    _ratings_file(tmp_path / 'ratings_1.json', 'X', 'v1', {'a': 2, 'b': 1, 'c': 5})
+    _ratings_file(tmp_path / 'ratings_2.json', 'Y', 'v1', {'a': 1, 'b': 2, 'c': 5})
+    rows = he.summarize(tmp_path, key)
+    alpha = {(r['system'], r['scale']): r['alpha'] for r in rows if 'alpha' in r}
+    assert alpha[('ALL', 'poetic')] == -0.5                     # raters disagree on a and b
+    assert alpha[('ALL+control', 'poetic')] > 0.5               # the shared 5 inflates it
+    assert alpha[('ALL+control', 'content')] == -0.5            # control never rated on content
+
+
+def test_paired_differences_pair_by_test_pair(tmp_path):
+    key = tmp_path / 'items_key.json'
+    key.write_text(json.dumps({'page_version': 'v1', 'items': {
+        'a1': {'system': 'A', 'source_poem_id': '1', 'target_author': 'X'},
+        'a2': {'system': 'A', 'source_poem_id': '2', 'target_author': 'X'},
+        'b1': {'system': 'B', 'source_poem_id': '1', 'target_author': 'X'},
+        'b2': {'system': 'B', 'source_poem_id': '2', 'target_author': 'X'},
+    }}), encoding='utf-8')
+    _ratings_file(tmp_path / 'ratings_1.json', 'R', 'v1', {'a1': 5, 'a2': 2, 'b1': 4, 'b2': 1})
+    rows = he.paired_differences(tmp_path, key, contrasts=[('A', 'B')], n_boot=200)
+    usable = next(r for r in rows if r['scale'] == 'usable')
+    assert usable['n'] == 2 and usable['diff'] == 1.0
+    assert usable['ci_low'] == usable['ci_high'] == 1.0          # every pair differs by exactly 1
+
+
 # --- final-review fixes -------------------------------------------------------
 
 def _two_pair_setup(monkeypatch, train_texts=None, gen='песна'):
