@@ -246,9 +246,10 @@ Its full reward (0.403) is nevertheless no higher than GRPO's, because its
 content part is the lowest of any system that does the task (0.121). The
 teacher writes a new poem on the source's subject rather than carrying its
 lines over, and the line-by-line comparison of the content reward scores
-that barely above an unrelated poem. Whether the teacher's poems keep the
-source's content in a sense a reader would accept is one of the questions
-of the human evaluation.
+that barely above an unrelated poem. Readers do not share that
+verdict: on the content question they rate the teacher 2.08 out of 5, level
+with the fine-tuned Gemma (2.15) and above the fine-tuned Qwen (1.52)
+(Section~\ref{sec:human}).
 
 The gap between the teacher and the students on the judge, 0.536 against
 0.12--0.17, is the part of the teacher's ability that fine-tuning on about
@@ -258,7 +259,8 @@ student, the difference is $+0.369$, $[+0.322, +0.416]$.
 \section{Gemma 4 E4B against Qwen3-4B}
 
 The second student was trained to tell properties of Qwen3-4B from
-properties of the method, and it behaves the same way. After fine-tuning,
+properties of the method, and on the automatic measures it behaves the
+same way. After fine-tuning,
 Gemma is level with Qwen on the judge ($-0.019$, $[-0.054, +0.017]$) and
 slightly ahead on the reward ($+0.028$); it repeats less (17.6\% degenerate
 against 30.9\%) and fits the target's structure better (0.904). GRPO then
@@ -278,7 +280,7 @@ targets are at 0--9\% for both Gemma models. The style collapse and the
 missing gain in author identification therefore belong to the data and the
 method, not to one particular model.
 
-\section{Human ratings}
+\section{Human ratings}\label{sec:human}
 
 Two raters rated all 120 items. Table~\ref{tab:human} gives the mean per
 system and question. With 20 pairs per system the intervals are about
