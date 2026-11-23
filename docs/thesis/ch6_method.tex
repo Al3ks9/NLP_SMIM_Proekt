@@ -22,11 +22,7 @@ transferred to its own author.
 
 Generation was slow. The teacher was reached through a rate-limited API, and
 each poem took about three minutes, most of it the model's own reasoning,
-which cannot be switched off. The work was spread over one process per
-target author, each writing to its own file, and the run could be stopped
-and resumed without repeating finished pairs. Pairs that failed (an API
-error or an empty answer) were logged and retried later rather than stopping
-the run. The teacher was also run on the validation and test pairs, as a
+which cannot be switched off. The teacher was also run on the validation and test pairs, as a
 reference for the students; those poems are never used for training.
 
 \section{Task format}
@@ -57,8 +53,8 @@ write the poem, not to reproduce the prompt. The maximum sequence length is
 1,024 tokens for Qwen and 4,096 for Gemma, whose tokenizer turns the same
 text into more tokens; 10 of the 1,146 examples are longer than 2,048
 Gemma tokens, while for Qwen 71 examples (6.2\%) are cut at 1,024 tokens and
-lose their end-of-turn token. Training is only on the training split; the validation split
-is used to monitor the loss and is never trained on. For Qwen the run takes
+lose their end-of-turn token. The synthetic data contains only training pairs, so no held-out loss is
+tracked and the number of epochs was not tuned. For Qwen the run takes
 210 steps and fifteen minutes on one A100.
 
 \section{Reward}
