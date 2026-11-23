@@ -83,3 +83,6 @@ uv run python -m students.shared.human_eval summarize
 The scoring step writes \texttt{test\_comparison\_rows.csv} (one row per
 system and pair) and \texttt{test\_comparison\_summary.csv} (the averages
 of Chapter~\ref{ch:results}) to \texttt{data/validation\_generations/}.
+The last command writes the human-rating means (\texttt{summary.csv}) and
+the paired differences between systems (\texttt{paired\_differences.csv})
+to \texttt{data/human\_eval/}.
