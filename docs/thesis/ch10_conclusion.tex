@@ -31,7 +31,8 @@ author. Both GRPO runs on Qwen and the run on Gemma raise the reward on
 content, partly by copying it, and none of them raises the independent
 classifier's identification of the author. When the reward's own
 classifier was weighted up, the policy learned to satisfy that classifier
-without the independent one following. A repetition penalty at decoding
+without the independent one following. Readers, too, rate Gemma's poems
+clearly worse after GRPO. A repetition penalty at decoding
 time, with no training at all, does as well on the author and better on
 repetition. GRPO can only reinforce differences that already exist within
 a group of samples, and for most authors the fine-tuned students never
