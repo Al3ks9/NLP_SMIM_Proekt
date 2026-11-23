@@ -4,8 +4,9 @@
 The results of Chapter~\ref{ch:results} come down to three observations.
 The students learn the form of the task but not the voices. GRPO raises
 the reward without bringing the poems closer to the requested author. The
-teacher, with the description of the author in its prompt, does reach most
-of the voices. This chapter asks why, what the teacher's own results are
+teacher, with the description of the author in its prompt, reaches most
+of the voices by the judge's measure, though readers rate it no closer to
+the author than the best student. This chapter asks why, what the teacher's own results are
 worth, and what limits the conclusions.
 
 \section{Why the students fail}
@@ -87,9 +88,11 @@ pipeline to build its prompt. This cost is the reason for the students.
 \paragraph{Content.} The teacher writes a new poem on the source's subject
 rather than rewriting the source line by line. Its content reward is the
 lowest of any system that does the task (0.121), and its content-word
-recall (0.169) is no higher than the fine-tuned students'. Whether that
-counts as keeping the content depends on what a reader expects from a
-style transfer, which the human evaluation asks directly.
+recall (0.169) is no higher than the fine-tuned students'. Readers judge it
+less harshly: they rate its content 2.08 out of 5, level with the
+fine-tuned Gemma and above the fine-tuned Qwen. By a reader's standard the
+teacher keeps the content as well as any system, and the line-by-line
+measures understate it.
 
 \paragraph{Uneven authors.} The teacher recognisably writes eight of the
 ten targets, but not Ташковски (0.196) and not Ќулавкова (0.022). Even
@@ -104,6 +107,8 @@ the judge may come from the words it was given rather than from the voice.
 Word substitution, which does nothing but insert such words, reaches
 18.7\% on the judge, so the teacher's 53.6\% is not explained by the
 palette alone; but its score is best read as an upper estimate. The
+human ratings support that reading: on the author question readers rate
+the teacher level with the fine-tuned Gemma (2.23 against 2.27). The
 students learned from these poems, and the palette was the one cue for
 the minority authors that they could have copied without understanding
 the voice. They did not pick it up: their hit rates (0.03--0.05) are those
