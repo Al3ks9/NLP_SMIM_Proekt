@@ -247,8 +247,8 @@ content part is the lowest of any system that does the task (0.121). The
 teacher writes a new poem on the source's subject rather than carrying its
 lines over, and the line-by-line comparison of the content reward scores
 that barely above an unrelated poem. Readers do not share that
-verdict: on the content question they rate the teacher 2.08 out of 5, level
-with the fine-tuned Gemma (2.15) and above the fine-tuned Qwen (1.52)
+verdict: on the content question they rate the teacher 2.45 out of 5, level
+with the fine-tuned Gemma (2.52) and above the fine-tuned Qwen (2.05)
 (Section~\ref{sec:human}).
 
 The gap between the teacher and the students on the judge, 0.536 against
@@ -282,9 +282,9 @@ method, not to one particular model.
 
 \section{Human ratings}\label{sec:human}
 
-Two raters rated all 120 items. Table~\ref{tab:human} gives the mean per
+Three raters rated all 120 items. Table~\ref{tab:human} gives the mean per
 system and question. With 20 pairs per system the intervals are about
-$\pm 0.35$ wide, so the comparisons below are paired: the difference
+$\pm 0.3$ wide, so the comparisons below are paired: the difference
 between two systems on the same test pairs, with a paired bootstrap 95\%
 interval.
 
@@ -295,54 +295,62 @@ interval.
 \toprule
 System & Macedonian & Coherent & Poem & Content & Author & Usable \\
 \midrule
-Real poem (control) & 5.00 & 4.97 & 5.00 & --- & 5.00 & 5.00 \\
-Teacher             & 2.88 & 2.25 & 2.05 & 2.08 & 2.23 & 2.02 \\
-Qwen3-4B fine-tuned & 3.08 & 1.70 & 1.68 & 1.52 & 1.70 & 1.52 \\
-\quad GRPO v2       & 2.75 & 1.50 & 1.48 & 1.57 & 1.57 & 1.40 \\
-Gemma~4 E4B fine-tuned & \textbf{3.23} & \textbf{2.50} & \textbf{2.35} & \textbf{2.15} & \textbf{2.27} & \textbf{2.12} \\
-\quad GRPO          & 2.70 & 1.65 & 1.60 & 1.88 & 1.60 & 1.48 \\
+Real poem (control) & 4.87 & 4.88 & 4.88 & --- & 4.60 & 4.87 \\
+Teacher             & 2.90 & 2.30 & 2.23 & 2.45 & 2.18 & \textbf{2.00} \\
+Qwen3-4B fine-tuned & 3.02 & 1.90 & 1.82 & 2.05 & 1.78 & 1.62 \\
+\quad GRPO v2       & 2.58 & 1.55 & 1.53 & 1.87 & 1.55 & 1.38 \\
+Gemma~4 E4B fine-tuned & \textbf{3.27} & \textbf{2.45} & \textbf{2.32} & \textbf{2.52} & \textbf{2.25} & \textbf{2.00} \\
+\quad GRPO          & 2.50 & 1.67 & 1.60 & 2.17 & 1.57 & 1.42 \\
 \bottomrule
 \end{tabular}
 \caption{Human ratings from 1 to 5: mean over the 20 test pairs per system,
-each pair averaged over the two raters. The control is a real training poem
-by the target author and is not rated on content. Bold: best generated
-system per column.}
+each pair averaged over the three raters. The control is a real training
+poem by the target author and is not rated on content. Bold: best
+generated system per column.}
 \label{tab:human}
 \end{table}
 
-\paragraph{The control.} Both raters gave every real poem a 5 on every
-question except content, with a single 4 for coherence. They could tell a
-real poem from a generated one, and no system comes close: the best
-generated mean is 2.27 on the author question and 2.12 on usability, and
-only 9 of the 200 ratings of generated poems put usability at 4 or 5.
+\paragraph{The control.} Two of the raters gave every real poem a 5 on
+every question except content, with a single 4 for coherence. The third
+was less sure on the author question, giving 18 of the 20 controls less
+than 5 there (mean 3.80), but rated their language and quality almost as
+highly. Averaged over the raters, the controls score 4.6--4.9, and no
+system comes close: the best generated mean is 2.25 on the author question
+and 2.00 on usability, and only 12 of the 300 ratings of generated poems
+put usability at 4 or 5.
 
 \paragraph{GRPO.} Gemma's poems are worse after GRPO on every question:
-coherence drops by 0.85 ($[0.35, 1.35]$), the author question by 0.68
-($[0.23, 1.13]$) and usability by 0.65 ($[0.25, 1.05]$). Qwen's v2 is
-also below its fine-tuned model, but by 0.1--0.2, which is within the
-noise (usability $-0.13$, $[-0.50, +0.33]$). The readers thus agree with
-the judge, whose score also falls after GRPO, and not with the reward,
-which rises.
+coherence drops by 0.78 ($[0.38, 1.20]$), the author question by 0.68
+($[0.28, 1.08]$) and usability by 0.58 ($[0.25, 0.93]$). Qwen's v2 is
+also below its fine-tuned model, by 0.2--0.35, which is within the noise
+(usability $-0.23$, $[-0.58, +0.15]$). The readers thus agree with the
+judge, whose score also falls after GRPO, and not with the reward, which
+rises.
 
 \paragraph{Teacher and students.} The readers do not reproduce the
 judge's ordering. The judge recognises the target author in 53.6\% of the
 teacher's poems and in 14.8\% of the fine-tuned Gemma's, but the readers
 rate the two level on every question (Gemma minus teacher: usability
-$+0.10$, $[-0.33, +0.50]$; author $+0.05$, $[-0.43, +0.50]$). Both are
-ahead of the fine-tuned Qwen (Gemma by 0.60 on usability, $[0.20, 1.03]$,
-and 0.80 on coherence, $[0.35, 1.28]$; the teacher by 0.50 on usability,
-$[0.08, 0.98]$), although the judge recognises the target slightly more
-often in Qwen's poems (16.7\%) than in Gemma's. The teacher's lead on
-the judge comes from the author's characteristic words that its prompt
-hands it; to a reader, those words alone do not make a poem sound like
-the author.
+$0.00$, $[-0.32, +0.32]$; author $+0.07$, $[-0.30, +0.43]$). The
+fine-tuned Gemma is ahead of the fine-tuned Qwen on every question
+(usability $+0.38$, $[0.08, 0.68]$; coherence $+0.55$, $[0.20, 0.92]$),
+and the teacher is ahead of it on coherence, content and the author
+($+0.40$ each, intervals above zero) and nearly so on usability ($+0.38$,
+$[-0.02, +0.82]$), although the judge recognises the target slightly more
+often in Qwen's poems (16.7\%) than in Gemma's. The teacher's lead on the
+judge comes from the author's characteristic words that its prompt hands
+it; to a reader, those words alone do not make a poem sound like the
+author.
 
 \paragraph{Agreement.} On the generated poems, Krippendorff's $\alpha$ is
-0.41--0.48 for coherence, poem quality, content, the author and
-usability, which is moderate agreement, and 0.11 for correct Macedonian,
-where one rater was much more lenient than the other (3.55 against 2.20
-for the teacher). With the controls included, $\alpha$ rises to
-0.76--0.83 for coherence, poem quality, the author and usability (0.40
-for Macedonian), but only because both raters give every real poem a 5.
-That figure measures the gap between real and generated poems rather than
-agreement about the systems, so it is not the one reported above.
+0.40--0.44 for coherence, poem quality, the author and usability, which is
+moderate agreement. It is lower for correct Macedonian (0.27) and for
+content (0.15): the raters use those scales at different levels (on
+content the third rater gives every system about one point more than the
+other two; on Macedonian one rater gives the teacher 3.55 and another
+2.20). With the controls included, $\alpha$ rises to 0.71--0.79 for
+coherence, poem quality, the author and usability (0.50 for Macedonian),
+but only because the raters agree that a real poem is far better than a
+generated one. That figure measures the gap between real and generated
+poems rather than agreement about the systems, so it is not the one
+reported above.

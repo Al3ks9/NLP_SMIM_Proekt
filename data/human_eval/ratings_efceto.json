@@ -1,0 +1,1568 @@
+{
+ "rater": "efceto",
+ "page_version": "226517c4a269",
+ "started": "2026-11-15T16:10:33.582Z",
+ "finished": "2026-11-30T12:58:56.003Z",
+ "ratings": [
+  {
+   "item_id": "389d6d60cf",
+   "scores": {
+    "coherent": 2,
+    "poetic": 2,
+    "content": 4,
+    "author": 2,
+    "usable": 1,
+    "macedonian": 2
+   },
+   "comment": "kukavicaaaaaa",
+   "seconds": 524
+  },
+  {
+   "item_id": "1ddc03ddb4",
+   "scores": {
+    "macedonian": 2,
+    "coherent": 1,
+    "poetic": 2,
+    "content": 3,
+    "author": 1,
+    "usable": 1
+   },
+   "comment": "Сообраќај бучава во празот на ѕидовите.",
+   "seconds": 311
+  },
+  {
+   "item_id": "377c90918c",
+   "scores": {
+    "macedonian": 3,
+    "coherent": 2,
+    "poetic": 2,
+    "content": 3,
+    "author": 3,
+    "usable": 2
+   },
+   "comment": "Славејко во одаите.",
+   "seconds": 463
+  },
+  {
+   "item_id": "cfbc7fa0ea",
+   "scores": {
+    "content": 4,
+    "poetic": 3,
+    "coherent": 3,
+    "macedonian": 4,
+    "author": 3,
+    "usable": 4
+   },
+   "comment": "",
+   "seconds": 245
+  },
+  {
+   "item_id": "6899a20941",
+   "scores": {
+    "macedonian": 2,
+    "coherent": 3,
+    "poetic": 3,
+    "content": 3,
+    "author": 2,
+    "usable": 2
+   },
+   "comment": "",
+   "seconds": 358
+  },
+  {
+   "item_id": "793fe7c48b",
+   "scores": {
+    "macedonian": 5,
+    "coherent": 5,
+    "poetic": 5,
+    "content": 1,
+    "author": 4,
+    "usable": 5
+   },
+   "comment": "",
+   "seconds": 515
+  },
+  {
+   "item_id": "ea8d85c703",
+   "scores": {
+    "macedonian": 5,
+    "coherent": 3,
+    "poetic": 3,
+    "content": 2,
+    "author": 2,
+    "usable": 3
+   },
+   "comment": "",
+   "seconds": 212
+  },
+  {
+   "item_id": "dcb69c98e5",
+   "scores": {
+    "macedonian": 1,
+    "coherent": 1,
+    "poetic": 1,
+    "content": 2,
+    "author": 1,
+    "usable": 1
+   },
+   "comment": " - - - -- - -- - - -- - -- - -- -- -",
+   "seconds": 191
+  },
+  {
+   "item_id": "f022d68e65",
+   "scores": {
+    "macedonian": 4,
+    "coherent": 2,
+    "poetic": 2,
+    "content": 3,
+    "author": 2,
+    "usable": 1
+   },
+   "comment": "",
+   "seconds": 1241
+  },
+  {
+   "item_id": "79cb97172b",
+   "scores": {
+    "macedonian": 5,
+    "coherent": 4,
+    "poetic": 4,
+    "content": 2,
+    "author": 4,
+    "usable": 4
+   },
+   "comment": "",
+   "seconds": 212
+  },
+  {
+   "item_id": "12ec1f8558",
+   "scores": {
+    "macedonian": 5,
+    "coherent": 3,
+    "poetic": 2,
+    "content": 4,
+    "author": 3,
+    "usable": 2
+   },
+   "comment": "",
+   "seconds": 170
+  },
+  {
+   "item_id": "d6175a6043",
+   "scores": {
+    "macedonian": 2,
+    "coherent": 1,
+    "poetic": 1,
+    "content": 3,
+    "author": 2,
+    "usable": 1
+   },
+   "comment": "",
+   "seconds": 134
+  },
+  {
+   "item_id": "9ed4d96a3c",
+   "scores": {
+    "macedonian": 4,
+    "coherent": 2,
+    "poetic": 3,
+    "content": 4,
+    "author": 2,
+    "usable": 2
+   },
+   "comment": "",
+   "seconds": 81661
+  },
+  {
+   "item_id": "b7c8705bd0",
+   "scores": {
+    "macedonian": 5,
+    "coherent": 2,
+    "poetic": 3,
+    "content": 4,
+    "author": 2,
+    "usable": 1
+   },
+   "comment": "",
+   "seconds": 189
+  },
+  {
+   "item_id": "d4c7583d44",
+   "scores": {
+    "macedonian": 4,
+    "coherent": 2,
+    "poetic": 2,
+    "content": 4,
+    "author": 2,
+    "usable": 1
+   },
+   "comment": "",
+   "seconds": 423
+  },
+  {
+   "item_id": "57eff7a16d",
+   "scores": {
+    "macedonian": 1,
+    "coherent": 1,
+    "poetic": 2,
+    "content": 3,
+    "author": 1,
+    "usable": 1
+   },
+   "comment": "",
+   "seconds": 106
+  },
+  {
+   "item_id": "8804548f4d",
+   "scores": {
+    "content": 4,
+    "macedonian": 3,
+    "coherent": 1,
+    "poetic": 2,
+    "author": 1,
+    "usable": 1
+   },
+   "comment": "",
+   "seconds": 489
+  },
+  {
+   "item_id": "53cc25e6b7",
+   "scores": {
+    "macedonian": 4,
+    "coherent": 2,
+    "poetic": 1,
+    "content": 3,
+    "author": 2,
+    "usable": 1
+   },
+   "comment": "",
+   "seconds": 195
+  },
+  {
+   "item_id": "542a0a47af",
+   "scores": {
+    "macedonian": 3,
+    "coherent": 1,
+    "poetic": 2,
+    "content": 4,
+    "author": 1,
+    "usable": 1
+   },
+   "comment": "",
+   "seconds": 126
+  },
+  {
+   "item_id": "c29a8f9ed9",
+   "scores": {
+    "macedonian": 4,
+    "coherent": 4,
+    "poetic": 4,
+    "content": 4,
+    "author": 3,
+    "usable": 3
+   },
+   "comment": "",
+   "seconds": 173
+  },
+  {
+   "item_id": "cccb52c4b5",
+   "scores": {
+    "macedonian": 3,
+    "coherent": 2,
+    "poetic": 2,
+    "content": 4,
+    "author": 2,
+    "usable": 1
+   },
+   "comment": "",
+   "seconds": 125
+  },
+  {
+   "item_id": "5952b1dda7",
+   "scores": {
+    "macedonian": 3,
+    "coherent": 3,
+    "poetic": 4,
+    "content": 4,
+    "author": 2,
+    "usable": 3
+   },
+   "comment": "",
+   "seconds": 261
+  },
+  {
+   "item_id": "3e8129f025",
+   "scores": {
+    "macedonian": 3,
+    "coherent": 2,
+    "poetic": 2,
+    "content": 3,
+    "author": 1,
+    "usable": 1
+   },
+   "comment": "",
+   "seconds": 201
+  },
+  {
+   "item_id": "44003d7b85",
+   "scores": {
+    "macedonian": 4,
+    "coherent": 4,
+    "poetic": 4,
+    "content": 4,
+    "author": 3,
+    "usable": 3
+   },
+   "comment": "",
+   "seconds": 238
+  },
+  {
+   "item_id": "8fbb52bdbb",
+   "scores": {
+    "macedonian": 4,
+    "coherent": 3,
+    "poetic": 4,
+    "content": 4,
+    "author": 2,
+    "usable": 3
+   },
+   "comment": "",
+   "seconds": 183
+  },
+  {
+   "item_id": "e5157a8344",
+   "scores": {
+    "macedonian": 4,
+    "coherent": 3,
+    "poetic": 3,
+    "content": 3,
+    "author": 3,
+    "usable": 2
+   },
+   "comment": "",
+   "seconds": 83
+  },
+  {
+   "item_id": "efb913931f",
+   "scores": {
+    "macedonian": 5,
+    "coherent": 5,
+    "poetic": 5,
+    "content": 1,
+    "author": 4,
+    "usable": 5
+   },
+   "comment": "",
+   "seconds": 147
+  },
+  {
+   "item_id": "9417769968",
+   "scores": {
+    "macedonian": 5,
+    "coherent": 5,
+    "poetic": 5,
+    "content": 1,
+    "author": 4,
+    "usable": 5
+   },
+   "comment": "",
+   "seconds": 132
+  },
+  {
+   "item_id": "d9edf2d4cb",
+   "scores": {
+    "macedonian": 3,
+    "coherent": 3,
+    "poetic": 3,
+    "content": 4,
+    "author": 2,
+    "usable": 3
+   },
+   "comment": "",
+   "seconds": 163
+  },
+  {
+   "item_id": "5f5cbbce89",
+   "scores": {
+    "macedonian": 3,
+    "coherent": 1,
+    "poetic": 1,
+    "content": 1,
+    "author": 1,
+    "usable": 1
+   },
+   "comment": "",
+   "seconds": 78
+  },
+  {
+   "item_id": "10d9d11c22",
+   "scores": {
+    "macedonian": 1,
+    "coherent": 1,
+    "poetic": 1,
+    "content": 2,
+    "author": 1,
+    "usable": 1
+   },
+   "comment": "",
+   "seconds": 32
+  },
+  {
+   "item_id": "b735c3c6ed",
+   "scores": {
+    "macedonian": 5,
+    "coherent": 5,
+    "poetic": 5,
+    "content": 1,
+    "author": 5,
+    "usable": 5
+   },
+   "comment": "",
+   "seconds": 144
+  },
+  {
+   "item_id": "77fdf94b06",
+   "scores": {
+    "macedonian": 3,
+    "coherent": 2,
+    "poetic": 2,
+    "content": 3,
+    "author": 1,
+    "usable": 1
+   },
+   "comment": "",
+   "seconds": 89
+  },
+  {
+   "item_id": "72f63d49c9",
+   "scores": {
+    "macedonian": 5,
+    "coherent": 5,
+    "poetic": 5,
+    "content": 1,
+    "author": 4,
+    "usable": 5
+   },
+   "comment": "",
+   "seconds": 962
+  },
+  {
+   "item_id": "6e0b241026",
+   "scores": {
+    "macedonian": 3,
+    "coherent": 3,
+    "poetic": 2,
+    "content": 3,
+    "author": 1,
+    "usable": 1
+   },
+   "comment": "",
+   "seconds": 36
+  },
+  {
+   "item_id": "16458968be",
+   "scores": {
+    "macedonian": 3,
+    "coherent": 2,
+    "poetic": 1,
+    "content": 3,
+    "author": 2,
+    "usable": 1
+   },
+   "comment": "",
+   "seconds": 87
+  },
+  {
+   "item_id": "e73aa2b464",
+   "scores": {
+    "macedonian": 2,
+    "coherent": 2,
+    "poetic": 1,
+    "content": 3,
+    "author": 1,
+    "usable": 1
+   },
+   "comment": "",
+   "seconds": 64940
+  },
+  {
+   "item_id": "3f29344d0f",
+   "scores": {
+    "macedonian": 3,
+    "coherent": 2,
+    "poetic": 1,
+    "content": 3,
+    "author": 1,
+    "usable": 1
+   },
+   "comment": "",
+   "seconds": 276922
+  },
+  {
+   "item_id": "4af435fcd8",
+   "scores": {
+    "macedonian": 3,
+    "coherent": 2,
+    "poetic": 1,
+    "content": 3,
+    "author": 1,
+    "usable": 1
+   },
+   "comment": "",
+   "seconds": 39
+  },
+  {
+   "item_id": "33a7b37d99",
+   "scores": {
+    "macedonian": 5,
+    "coherent": 5,
+    "poetic": 5,
+    "content": 1,
+    "author": 4,
+    "usable": 5
+   },
+   "comment": "",
+   "seconds": 43
+  },
+  {
+   "item_id": "e66860a838",
+   "scores": {
+    "macedonian": 4,
+    "coherent": 3,
+    "poetic": 3,
+    "content": 3,
+    "author": 3,
+    "usable": 3
+   },
+   "comment": "",
+   "seconds": 154
+  },
+  {
+   "item_id": "9f786389f6",
+   "scores": {
+    "coherent": 2,
+    "macedonian": 2,
+    "poetic": 1,
+    "content": 3,
+    "author": 2,
+    "usable": 1
+   },
+   "comment": "",
+   "seconds": 32
+  },
+  {
+   "item_id": "b2b506107d",
+   "scores": {
+    "macedonian": 1,
+    "coherent": 1,
+    "poetic": 1,
+    "content": 2,
+    "author": 1,
+    "usable": 1
+   },
+   "comment": "",
+   "seconds": 53
+  },
+  {
+   "item_id": "4b31f903f5",
+   "scores": {
+    "macedonian": 3,
+    "coherent": 3,
+    "poetic": 3,
+    "content": 3,
+    "author": 3,
+    "usable": 3
+   },
+   "comment": "",
+   "seconds": 44
+  },
+  {
+   "item_id": "50825e2260",
+   "scores": {
+    "macedonian": 3,
+    "coherent": 2,
+    "poetic": 2,
+    "content": 3,
+    "author": 2,
+    "usable": 2
+   },
+   "comment": "",
+   "seconds": 93
+  },
+  {
+   "item_id": "8896565201",
+   "scores": {
+    "macedonian": 4,
+    "coherent": 5,
+    "poetic": 5,
+    "content": 5,
+    "author": 4,
+    "usable": 4
+   },
+   "comment": "",
+   "seconds": 148
+  },
+  {
+   "item_id": "67de375af5",
+   "scores": {
+    "macedonian": 2,
+    "coherent": 1,
+    "poetic": 1,
+    "content": 3,
+    "author": 1,
+    "usable": 1
+   },
+   "comment": "",
+   "seconds": 42
+  },
+  {
+   "item_id": "f833d16303",
+   "scores": {
+    "macedonian": 1,
+    "coherent": 1,
+    "poetic": 1,
+    "content": 2,
+    "author": 1,
+    "usable": 1
+   },
+   "comment": "",
+   "seconds": 14
+  },
+  {
+   "item_id": "cd35ed360b",
+   "scores": {
+    "macedonian": 5,
+    "coherent": 5,
+    "poetic": 5,
+    "content": 1,
+    "author": 4,
+    "usable": 5
+   },
+   "comment": "",
+   "seconds": 121
+  },
+  {
+   "item_id": "5991579eb0",
+   "scores": {
+    "macedonian": 1,
+    "coherent": 2,
+    "poetic": 1,
+    "content": 2,
+    "author": 1,
+    "usable": 1
+   },
+   "comment": "",
+   "seconds": 32
+  },
+  {
+   "item_id": "48c8486741",
+   "scores": {
+    "macedonian": 2,
+    "coherent": 2,
+    "poetic": 1,
+    "content": 3,
+    "author": 1,
+    "usable": 1
+   },
+   "comment": "",
+   "seconds": 36
+  },
+  {
+   "item_id": "dcd1129651",
+   "scores": {
+    "macedonian": 3,
+    "coherent": 2,
+    "poetic": 2,
+    "content": 4,
+    "author": 2,
+    "usable": 1
+   },
+   "comment": "",
+   "seconds": 48
+  },
+  {
+   "item_id": "edb0149e90",
+   "scores": {
+    "macedonian": 3,
+    "coherent": 2,
+    "poetic": 1,
+    "content": 4,
+    "author": 1,
+    "usable": 1
+   },
+   "comment": "",
+   "seconds": 35
+  },
+  {
+   "item_id": "f3fe9c8a87",
+   "scores": {
+    "macedonian": 4,
+    "coherent": 5,
+    "poetic": 4,
+    "content": 1,
+    "author": 4,
+    "usable": 5
+   },
+   "comment": "",
+   "seconds": 100
+  },
+  {
+   "item_id": "9de69840d0",
+   "scores": {
+    "macedonian": 4,
+    "coherent": 2,
+    "poetic": 2,
+    "content": 3,
+    "author": 2,
+    "usable": 2
+   },
+   "comment": "",
+   "seconds": 82
+  },
+  {
+   "item_id": "273691aa74",
+   "scores": {
+    "macedonian": 1,
+    "coherent": 1,
+    "poetic": 1,
+    "content": 1,
+    "author": 1,
+    "usable": 1
+   },
+   "comment": "",
+   "seconds": 29
+  },
+  {
+   "item_id": "69b62efb9f",
+   "scores": {
+    "macedonian": 3,
+    "coherent": 2,
+    "poetic": 3,
+    "content": 2,
+    "author": 1,
+    "usable": 1
+   },
+   "comment": "",
+   "seconds": 55
+  },
+  {
+   "item_id": "18ab323d44",
+   "scores": {
+    "macedonian": 5,
+    "coherent": 5,
+    "poetic": 5,
+    "content": 1,
+    "author": 5,
+    "usable": 5
+   },
+   "comment": "",
+   "seconds": 44
+  },
+  {
+   "item_id": "86627a5d5b",
+   "scores": {
+    "macedonian": 3,
+    "coherent": 2,
+    "poetic": 2,
+    "content": 3,
+    "author": 2,
+    "usable": 1
+   },
+   "comment": "",
+   "seconds": 49
+  },
+  {
+   "item_id": "83a7d19132",
+   "scores": {
+    "macedonian": 1,
+    "coherent": 1,
+    "poetic": 1,
+    "content": 2,
+    "author": 1,
+    "usable": 1
+   },
+   "comment": "",
+   "seconds": 37
+  },
+  {
+   "item_id": "c31b72cd54",
+   "scores": {
+    "macedonian": 1,
+    "coherent": 1,
+    "poetic": 1,
+    "content": 3,
+    "author": 1,
+    "usable": 1
+   },
+   "comment": "",
+   "seconds": 34
+  },
+  {
+   "item_id": "56cf3bfd0e",
+   "scores": {
+    "macedonian": 3,
+    "coherent": 3,
+    "poetic": 3,
+    "content": 3,
+    "author": 2,
+    "usable": 2
+   },
+   "comment": "",
+   "seconds": 58
+  },
+  {
+   "item_id": "7275d67995",
+   "scores": {
+    "macedonian": 3,
+    "coherent": 2,
+    "poetic": 3,
+    "content": 3,
+    "author": 2,
+    "usable": 1
+   },
+   "comment": "",
+   "seconds": 60
+  },
+  {
+   "item_id": "889ae4cfa9",
+   "scores": {
+    "macedonian": 3,
+    "coherent": 2,
+    "poetic": 3,
+    "content": 3,
+    "author": 3,
+    "usable": 2
+   },
+   "comment": "",
+   "seconds": 64
+  },
+  {
+   "item_id": "accc0fba72",
+   "scores": {
+    "macedonian": 1,
+    "coherent": 1,
+    "poetic": 1,
+    "content": 1,
+    "author": 1,
+    "usable": 1
+   },
+   "comment": "",
+   "seconds": 12
+  },
+  {
+   "item_id": "27eeee8e14",
+   "scores": {
+    "macedonian": 1,
+    "coherent": 1,
+    "poetic": 1,
+    "content": 2,
+    "author": 1,
+    "usable": 1
+   },
+   "comment": "",
+   "seconds": 24
+  },
+  {
+   "item_id": "aecd6e6a4a",
+   "scores": {
+    "macedonian": 3,
+    "coherent": 3,
+    "poetic": 2,
+    "content": 3,
+    "author": 3,
+    "usable": 2
+   },
+   "comment": "",
+   "seconds": 94
+  },
+  {
+   "item_id": "81a217ec17",
+   "scores": {
+    "macedonian": 5,
+    "coherent": 5,
+    "poetic": 5,
+    "content": 3,
+    "author": 4,
+    "usable": 5
+   },
+   "comment": "",
+   "seconds": 66
+  },
+  {
+   "item_id": "8a80acae2a",
+   "scores": {
+    "macedonian": 4,
+    "coherent": 3,
+    "poetic": 3,
+    "content": 4,
+    "author": 3,
+    "usable": 3
+   },
+   "comment": "",
+   "seconds": 48
+  },
+  {
+   "item_id": "00e71fcef5",
+   "scores": {
+    "macedonian": 3,
+    "coherent": 2,
+    "poetic": 2,
+    "content": 3,
+    "author": 2,
+    "usable": 2
+   },
+   "comment": "",
+   "seconds": 229
+  },
+  {
+   "item_id": "b2648f99e5",
+   "scores": {
+    "macedonian": 4,
+    "coherent": 3,
+    "poetic": 3,
+    "content": 3,
+    "author": 2,
+    "usable": 2
+   },
+   "comment": "",
+   "seconds": 121
+  },
+  {
+   "item_id": "a75309f30f",
+   "scores": {
+    "macedonian": 3,
+    "coherent": 3,
+    "poetic": 3,
+    "content": 3,
+    "author": 3,
+    "usable": 2
+   },
+   "comment": "",
+   "seconds": 43
+  },
+  {
+   "item_id": "b3d1b7b519",
+   "scores": {
+    "macedonian": 3,
+    "coherent": 2,
+    "poetic": 2,
+    "content": 3,
+    "author": 2,
+    "usable": 2
+   },
+   "comment": "",
+   "seconds": 145
+  },
+  {
+   "item_id": "cc9bf1bb3f",
+   "scores": {
+    "macedonian": 3,
+    "coherent": 3,
+    "poetic": 3,
+    "content": 3,
+    "author": 2,
+    "usable": 1
+   },
+   "comment": "",
+   "seconds": 133
+  },
+  {
+   "item_id": "d2dd96c973",
+   "scores": {
+    "macedonian": 5,
+    "coherent": 5,
+    "poetic": 5,
+    "content": 1,
+    "author": 3,
+    "usable": 5
+   },
+   "comment": "",
+   "seconds": 74
+  },
+  {
+   "item_id": "435308d15b",
+   "scores": {
+    "macedonian": 3,
+    "coherent": 2,
+    "poetic": 2,
+    "content": 3,
+    "author": 2,
+    "usable": 2
+   },
+   "comment": "",
+   "seconds": 110
+  },
+  {
+   "item_id": "e92424947a",
+   "scores": {
+    "macedonian": 5,
+    "coherent": 5,
+    "poetic": 5,
+    "content": 1,
+    "author": 4,
+    "usable": 5
+   },
+   "comment": "",
+   "seconds": 53
+  },
+  {
+   "item_id": "0e98b559c4",
+   "scores": {
+    "macedonian": 3,
+    "coherent": 3,
+    "poetic": 2,
+    "content": 5,
+    "author": 2,
+    "usable": 2
+   },
+   "comment": "",
+   "seconds": 42
+  },
+  {
+   "item_id": "d9b268afb3",
+   "scores": {
+    "macedonian": 3,
+    "coherent": 2,
+    "poetic": 2,
+    "content": 3,
+    "author": 2,
+    "usable": 2
+   },
+   "comment": "",
+   "seconds": 84
+  },
+  {
+   "item_id": "26a4e3ad81",
+   "scores": {
+    "macedonian": 1,
+    "coherent": 1,
+    "poetic": 1,
+    "content": 2,
+    "author": 1,
+    "usable": 1
+   },
+   "comment": "",
+   "seconds": 24
+  },
+  {
+   "item_id": "327f8137bb",
+   "scores": {
+    "macedonian": 3,
+    "coherent": 3,
+    "poetic": 3,
+    "content": 3,
+    "author": 2,
+    "usable": 2
+   },
+   "comment": "",
+   "seconds": 189
+  },
+  {
+   "item_id": "689f97be70",
+   "scores": {
+    "macedonian": 3,
+    "coherent": 2,
+    "poetic": 2,
+    "content": 3,
+    "author": 2,
+    "usable": 2
+   },
+   "comment": "",
+   "seconds": 258
+  },
+  {
+   "item_id": "ec0a677831",
+   "scores": {
+    "macedonian": 2,
+    "coherent": 3,
+    "poetic": 2,
+    "content": 3,
+    "author": 2,
+    "usable": 2
+   },
+   "comment": "",
+   "seconds": 166
+  },
+  {
+   "item_id": "72a8d988d8",
+   "scores": {
+    "macedonian": 3,
+    "coherent": 2,
+    "poetic": 2,
+    "content": 3,
+    "author": 2,
+    "usable": 2
+   },
+   "comment": "",
+   "seconds": 30
+  },
+  {
+   "item_id": "669391c294",
+   "scores": {
+    "macedonian": 5,
+    "coherent": 5,
+    "poetic": 5,
+    "content": 1,
+    "author": 3,
+    "usable": 5
+   },
+   "comment": "",
+   "seconds": 118
+  },
+  {
+   "item_id": "35ee4ec09c",
+   "scores": {
+    "content": 3,
+    "macedonian": 3,
+    "coherent": 2,
+    "poetic": 2,
+    "author": 2,
+    "usable": 2
+   },
+   "comment": "",
+   "seconds": 137
+  },
+  {
+   "item_id": "1c8432248d",
+   "scores": {
+    "macedonian": 1,
+    "coherent": 2,
+    "poetic": 1,
+    "content": 2,
+    "author": 1,
+    "usable": 1
+   },
+   "comment": "",
+   "seconds": 21
+  },
+  {
+   "item_id": "45d5e1cbe2",
+   "scores": {
+    "macedonian": 3,
+    "coherent": 2,
+    "poetic": 1,
+    "content": 3,
+    "author": 2,
+    "usable": 1
+   },
+   "comment": "",
+   "seconds": 331
+  },
+  {
+   "item_id": "1f095de989",
+   "scores": {
+    "macedonian": 1,
+    "coherent": 1,
+    "poetic": 1,
+    "content": 1,
+    "author": 1,
+    "usable": 1
+   },
+   "comment": "",
+   "seconds": 21
+  },
+  {
+   "item_id": "d6b9d8f375",
+   "scores": {
+    "macedonian": 3,
+    "coherent": 3,
+    "poetic": 3,
+    "content": 2,
+    "author": 2,
+    "usable": 2
+   },
+   "comment": "",
+   "seconds": 174
+  },
+  {
+   "item_id": "fa6c0954e7",
+   "scores": {
+    "macedonian": 3,
+    "coherent": 3,
+    "poetic": 2,
+    "content": 4,
+    "author": 3,
+    "usable": 2
+   },
+   "comment": "",
+   "seconds": 155
+  },
+  {
+   "item_id": "1c75136c34",
+   "scores": {
+    "macedonian": 1,
+    "coherent": 1,
+    "poetic": 1,
+    "content": 2,
+    "author": 1,
+    "usable": 1
+   },
+   "comment": "",
+   "seconds": 13
+  },
+  {
+   "item_id": "f99475e617",
+   "scores": {
+    "macedonian": 3,
+    "coherent": 2,
+    "poetic": 1,
+    "content": 3,
+    "author": 2,
+    "usable": 1
+   },
+   "comment": "",
+   "seconds": 26
+  },
+  {
+   "item_id": "c6efd3b909",
+   "scores": {
+    "macedonian": 2,
+    "coherent": 1,
+    "poetic": 1,
+    "content": 2,
+    "author": 1,
+    "usable": 1
+   },
+   "comment": "",
+   "seconds": 148
+  },
+  {
+   "item_id": "e7e935640b",
+   "scores": {
+    "macedonian": 5,
+    "coherent": 5,
+    "poetic": 5,
+    "content": 2,
+    "author": 4,
+    "usable": 5
+   },
+   "comment": "",
+   "seconds": 85
+  },
+  {
+   "item_id": "d580123e2b",
+   "scores": {
+    "macedonian": 1,
+    "coherent": 1,
+    "poetic": 1,
+    "content": 1,
+    "author": 1,
+    "usable": 1
+   },
+   "comment": "",
+   "seconds": 21
+  },
+  {
+   "item_id": "3de111f159",
+   "scores": {
+    "macedonian": 2,
+    "coherent": 1,
+    "poetic": 1,
+    "content": 2,
+    "author": 1,
+    "usable": 1
+   },
+   "comment": "",
+   "seconds": 121
+  },
+  {
+   "item_id": "512bd905fe",
+   "scores": {
+    "macedonian": 2,
+    "coherent": 2,
+    "poetic": 2,
+    "content": 3,
+    "author": 2,
+    "usable": 2
+   },
+   "comment": "",
+   "seconds": 250
+  },
+  {
+   "item_id": "e8e3023821",
+   "scores": {
+    "macedonian": 3,
+    "coherent": 3,
+    "poetic": 4,
+    "content": 2,
+    "author": 2,
+    "usable": 2
+   },
+   "comment": "",
+   "seconds": 76
+  },
+  {
+   "item_id": "47e08a31c6",
+   "scores": {
+    "macedonian": 3,
+    "coherent": 2,
+    "poetic": 2,
+    "content": 3,
+    "author": 1,
+    "usable": 1
+   },
+   "comment": "",
+   "seconds": 102
+  },
+  {
+   "item_id": "4e87d30232",
+   "scores": {
+    "macedonian": 3,
+    "coherent": 3,
+    "poetic": 3,
+    "content": 3,
+    "author": 2,
+    "usable": 2
+   },
+   "comment": "",
+   "seconds": 55
+  },
+  {
+   "item_id": "85eb2463de",
+   "scores": {
+    "macedonian": 3,
+    "coherent": 3,
+    "poetic": 2,
+    "content": 3,
+    "author": 2,
+    "usable": 1
+   },
+   "comment": "",
+   "seconds": 89
+  },
+  {
+   "item_id": "b44ce8c78c",
+   "scores": {
+    "macedonian": 1,
+    "coherent": 1,
+    "poetic": 1,
+    "author": 1,
+    "content": 1,
+    "usable": 1
+   },
+   "comment": "",
+   "seconds": 21
+  },
+  {
+   "item_id": "dbf0498b6f",
+   "scores": {
+    "macedonian": 3,
+    "coherent": 2,
+    "poetic": 3,
+    "content": 3,
+    "author": 3,
+    "usable": 2
+   },
+   "comment": "",
+   "seconds": 246
+  },
+  {
+   "item_id": "4dfdca3dc9",
+   "scores": {
+    "macedonian": 3,
+    "coherent": 3,
+    "poetic": 3,
+    "content": 3,
+    "author": 3,
+    "usable": 3
+   },
+   "comment": "",
+   "seconds": 99
+  },
+  {
+   "item_id": "8d37bf7702",
+   "scores": {
+    "macedonian": 2,
+    "coherent": 1,
+    "poetic": 1,
+    "content": 2,
+    "author": 1,
+    "usable": 1
+   },
+   "comment": "",
+   "seconds": 33
+  },
+  {
+   "item_id": "d597881eb7",
+   "scores": {
+    "macedonian": 5,
+    "coherent": 5,
+    "poetic": 5,
+    "content": 2,
+    "author": 4,
+    "usable": 5
+   },
+   "comment": "",
+   "seconds": 44
+  },
+  {
+   "item_id": "c779349513",
+   "scores": {
+    "macedonian": 3,
+    "coherent": 3,
+    "poetic": 2,
+    "content": 4,
+    "author": 3,
+    "usable": 2
+   },
+   "comment": "",
+   "seconds": 102
+  },
+  {
+   "item_id": "010c719dbe",
+   "scores": {
+    "macedonian": 5,
+    "coherent": 5,
+    "poetic": 5,
+    "content": 1,
+    "author": 4,
+    "usable": 5
+   },
+   "comment": "",
+   "seconds": 60
+  },
+  {
+   "item_id": "dce490a0b5",
+   "scores": {
+    "macedonian": 3,
+    "coherent": 3,
+    "poetic": 3,
+    "content": 3,
+    "author": 3,
+    "usable": 2
+   },
+   "comment": "",
+   "seconds": 79
+  },
+  {
+   "item_id": "68f3c24b73",
+   "scores": {
+    "macedonian": 2,
+    "coherent": 2,
+    "poetic": 2,
+    "content": 3,
+    "author": 2,
+    "usable": 2
+   },
+   "comment": "",
+   "seconds": 44
+  },
+  {
+   "item_id": "1cf2f8ac68",
+   "scores": {
+    "macedonian": 1,
+    "coherent": 1,
+    "poetic": 1,
+    "content": 1,
+    "author": 1,
+    "usable": 1
+   },
+   "comment": "",
+   "seconds": 12
+  },
+  {
+   "item_id": "3a58000aba",
+   "scores": {
+    "macedonian": 2,
+    "coherent": 1,
+    "poetic": 1,
+    "content": 2,
+    "author": 1,
+    "usable": 1
+   },
+   "comment": "",
+   "seconds": 43
+  },
+  {
+   "item_id": "cd2efc4a0e",
+   "scores": {
+    "macedonian": 3,
+    "coherent": 2,
+    "poetic": 2,
+    "content": 4,
+    "author": 2,
+    "usable": 2
+   },
+   "comment": "",
+   "seconds": 41
+  },
+  {
+   "item_id": "80ba2bce62",
+   "scores": {
+    "macedonian": 3,
+    "coherent": 2,
+    "poetic": 2,
+    "content": 3,
+    "author": 2,
+    "usable": 2
+   },
+   "comment": "",
+   "seconds": 123
+  },
+  {
+   "item_id": "27643057a2",
+   "scores": {
+    "macedonian": 3,
+    "coherent": 2,
+    "poetic": 3,
+    "content": 4,
+    "author": 3,
+    "usable": 3
+   },
+   "comment": "",
+   "seconds": 55
+  },
+  {
+   "item_id": "c9c480632c",
+   "scores": {
+    "macedonian": 3,
+    "coherent": 2,
+    "poetic": 3,
+    "content": 4,
+    "author": 2,
+    "usable": 2
+   },
+   "comment": "",
+   "seconds": 44
+  },
+  {
+   "item_id": "c098dc73ce",
+   "scores": {
+    "macedonian": 4,
+    "coherent": 5,
+    "poetic": 4,
+    "content": 1,
+    "author": 4,
+    "usable": 5
+   },
+   "comment": "",
+   "seconds": 41
+  },
+  {
+   "item_id": "53a2c3dca0",
+   "scores": {
+    "macedonian": 3,
+    "coherent": 2,
+    "poetic": 3,
+    "content": 4,
+    "author": 3,
+    "usable": 2
+   },
+   "comment": "",
+   "seconds": 314
+  },
+  {
+   "item_id": "24aa4da4ca",
+   "scores": {
+    "macedonian": 3,
+    "coherent": 2,
+    "poetic": 3,
+    "content": 3,
+    "author": 3,
+    "usable": 2
+   },
+   "comment": "",
+   "seconds": 100
+  }
+ ]
+}

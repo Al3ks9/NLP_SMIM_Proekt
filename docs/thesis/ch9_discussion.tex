@@ -89,8 +89,8 @@ pipeline to build its prompt. This cost is the reason for the students.
 rather than rewriting the source line by line. Its content reward is the
 lowest of any system that does the task (0.121), and its content-word
 recall (0.169) is no higher than the fine-tuned students'. Readers judge it
-less harshly: they rate its content 2.08 out of 5, level with the
-fine-tuned Gemma and above the fine-tuned Qwen. By a reader's standard the
+less harshly: they rate its content 2.45 out of 5, level with the
+fine-tuned Gemma (2.52) and above the fine-tuned Qwen (2.05). By a reader's standard the
 teacher keeps the content as well as any system, and the line-by-line
 measures understate it.
 
@@ -108,7 +108,7 @@ Word substitution, which does nothing but insert such words, reaches
 18.7\% on the judge, so the teacher's 53.6\% is not explained by the
 palette alone; but its score is best read as an upper estimate. The
 human ratings support that reading: on the author question readers rate
-the teacher level with the fine-tuned Gemma (2.23 against 2.27). The
+the teacher level with the fine-tuned Gemma (2.18 against 2.25). The
 students learned from these poems, and the palette was the one cue for
 the minority authors that they could have copied without understanding
 the voice. They did not pick it up: their hit rates (0.03--0.05) are those
@@ -156,11 +156,11 @@ data reuses the same 130 source poems for all targets. Both are
 deliberate choices, but the results may not hold for a corpus with more
 poems per author or more varied sources.
 
-\paragraph{Human evaluation.} Two raters and 20 pairs per system make
+\paragraph{Human evaluation.} Three raters and 20 pairs per system make
 the human evaluation small. Its intervals separate the real poems from
-every system, Gemma's fine-tuned model from its GRPO model, and both the
-fine-tuned Gemma and the teacher from the fine-tuned Qwen, but not Qwen's
-GRPO model from its fine-tuned one, nor the teacher from the fine-tuned
-Gemma. Agreement on the generated poems is moderate ($\alpha$
-0.41--0.48), and close to none on the correctness of the Macedonian
-(0.11), so that question carries little weight.
+every system, Gemma's fine-tuned model from its GRPO model, and the
+fine-tuned Gemma from the fine-tuned Qwen (the teacher on most questions),
+but not Qwen's GRPO model from its fine-tuned one, nor the teacher from
+the fine-tuned Gemma. Agreement on the generated poems is moderate
+($\alpha$ 0.40--0.44) and low on the correctness of the Macedonian (0.27)
+and on content (0.15), so those two questions carry little weight.
